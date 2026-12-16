@@ -326,7 +326,7 @@ function aplicarAtmosferaNodo(node, scene) {
   const esHorrorInterior = Boolean(node.horrorInterior);
   const esSenderoAsturiano = Boolean(node.asturianTrail);
   const esPuenteAsturiano = Boolean(node.asturianBridge);
-  const esTramoAsturiano = esSenderoAsturiano || esPuenteAsturiano;
+  const esTramoAsturiano = esSenderoAsturiano || esPuenteAsturiano || esCruceAsturiano;
   const esLaberinto = Boolean(node.maze);
 
   const viewport = document.getElementById("viewport");
