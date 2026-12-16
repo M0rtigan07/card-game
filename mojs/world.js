@@ -141,10 +141,10 @@ const OCULTAR_MUNDO_3D_EN_TRAMO_ASTURIANO = true;
 const CENTAURO = {
     imagen: "img/moscuro/centauro.png",
     posicion: new BABYLON.Vector3(81.5, 0.49, 55.3),
-    altura: 3.6,
+    altura: 4.6,
     columnas: 4,
     filas: 1,
-    msPorFotograma: 240
+    msPorFotograma: 250
 };
 
 let camera;
