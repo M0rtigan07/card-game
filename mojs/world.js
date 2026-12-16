@@ -142,9 +142,9 @@ const CENTAURO = {
     imagen: "img/moscuro/centauro.png",
     posicion: new BABYLON.Vector3(81.5, 1.9, 52),
     altura: 3.6,
-    columnas: null,
+    columnas: 4,
     filas: 1,
-    msPorFotograma: 550
+    msPorFotograma: 220
 };
 
 let camera;
@@ -179,10 +179,19 @@ function alternarMundo3D(visible) {
 
 /** Deduce cómo está dividida la hoja del centauro a partir del tamaño de la imagen. */
 function deducirHojaCentauro(ancho, alto) {
-    if (CENTAURO.columnas) return { columns: CENTAURO.columnas, rows: CENTAURO.filas };
-    if (alto > 0 && ancho >= alto * 2 && ancho % alto === 0) return { columns: ancho / alto, rows: 1 }; // cuadros cuadrados en fila
-    if (ancho % 128 === 0 && alto % 128 === 0) return { columns: ancho / 128, rows: alto / 128 };         // celdas de 128 px
-    return { columns: 1, rows: 1 };                                                                       // ilustración suelta
+    if (CENTAURO.columnas) {
+        return { columns: CENTAURO.columnas, rows: CENTAURO.filas || 1 };
+    }
+    if (ancho % 4 === 0 && ancho > alto * 1.5) {
+        return { columns: 4, rows: 1 };
+    }
+    if (alto > 0 && ancho >= alto * 2 && ancho % alto === 0) {
+        return { columns: ancho / alto, rows: 1 };
+    }
+    if (ancho % 128 === 0 && alto % 128 === 0) {
+        return { columns: ancho / 128, rows: alto / 128 };
+    }
+    return { columns: 1, rows: 1 };
 }
 
 /** Dibujo de emergencia (un caballo y el nombre) por si la imagen del centauro no carga: así nunca "desaparece". */
