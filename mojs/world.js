@@ -144,7 +144,7 @@ const CENTAURO = {
     altura: 4.6,
     columnas: 4,
     filas: 1,
-    msPorFotograma: 250
+    msPorFotograma: 210
 };
 
 let camera;
@@ -167,14 +167,10 @@ function alternarMundo3D(visible) {
     mundo3DVisible = visible;
 
     clearTimeout(temporizadorMundo3D);
-    canvas.style.transition = "opacity 0.25s ease";
-    canvas.style.opacity = "0";
-    temporizadorMundo3D = setTimeout(() => {
-        mallasMundo3D.forEach(malla => {
-            if (!malla.isDisposed()) malla.setEnabled(visible);
-        });
-        canvas.style.opacity = "1";
-    }, 260);
+    mallasMundo3D.forEach(malla => {
+        if (!malla.isDisposed()) malla.setEnabled(visible);
+    });
+    canvas.style.opacity = "1";
 }
 
 /** Deduce cómo está dividida la hoja del centauro a partir del tamaño de la imagen. */
