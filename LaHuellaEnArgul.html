@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Fortaleza - Homenaje a La Huella</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        html,
+        body {
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Crimson Text', Georgia, serif;
+            background-color: #14110e;
+            color: #e6dcc8;
+            user-select: none;
+        }
+
+        #game-container {
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            height: 100vh;
+            border: 6px solid #2b241d;
+            box-sizing: border-box;
+        }
+
+        #viewport {
+            position: relative;
+            width: 100%;
+            height: 68vh;
+            border-bottom: 4px solid #3a2e23;
+            box-shadow: inset 0 0 95px rgba(0, 0, 0, 0.96), inset 0 0 30px rgba(0, 0, 0, 0.85);
+            background: radial-gradient(circle at center, #1b1512 0%, #070606 100%);
+            overflow: hidden;
+        }
+
+        /* Misma estética oscura y atmosférica de Mundo Oscuro */
+        #scene-backdrop {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center 38%;
+            background-repeat: no-repeat;
+            filter: contrast(1.06) saturate(0.82) brightness(0.76) sepia(0.14);
+            transition: opacity 0.5s ease, filter 0.5s ease, background-position 0.5s ease;
+        }
+
+        /* Ajuste específico para que la fortaleza y el camino de piedra respiren mejor */
+        #scene-backdrop.is-fortress {
+            background-size: cover;
+            background-position: center 55%;
+        }
+
+        #scene-vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, rgba(8, 7, 6, 0.55) 0%, rgba(8, 7, 6, 0.08) 28%, rgba(8, 7, 6, 0.12) 72%, rgba(8, 7, 6, 0.72) 100%),
+                radial-gradient(circle at 46% 45%, transparent 45%, rgba(0, 0, 0, 0.78) 100%);
+        }
+
+        #stage-character {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 86%;
+            max-width: 90%;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 3;
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        #stage-character img {
+            height: 100%;
+            width: auto;
+            max-width: 100%;
+            object-fit: contain;
+            filter: contrast(1.06) saturate(0.88) brightness(0.94);
+            border-top: 2px solid #7c6242;
+            border-left: 2px solid #7c6242;
+            border-right: 2px solid #7c6242;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 0 45px rgba(0, 0, 0, 0.95);
+        }
+
+        #stage-character.is-hidden {
+            opacity: 0;
+            transform: translateX(-50%) translateY(15px);
+        }
+
+        /* Muñeco Autómata */
+        #automaton-widget {
+            position: absolute;
+            right: 7%;
+            bottom: 18%;
+            z-index: 6;
+            background: rgba(20, 15, 12, 0.94);
+            border: 2px solid #9d7946;
+            border-radius: 8px;
+            padding: 10px 14px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.92);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            display: none;
+        }
+
+        #automaton-widget:hover {
+            transform: scale(1.06);
+            border-color: #f3c65f;
+        }
+
+        #automaton-widget.is-laughing {
+            animation: jesterShake 0.45s infinite;
+            border-color: #d9534f;
+        }
+
+        @keyframes jesterShake {
+
+            0%,
+            100% {
+                transform: rotate(0deg) scale(1.06);
+            }
+
+            25% {
+                transform: rotate(-6deg) scale(1.1);
+            }
+
+            75% {
+                transform: rotate(6deg) scale(1.1);
+            }
+        }
+
+        .automaton-icon {
+            font-size: 38px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .automaton-label {
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            color: #f3c65f;
+            letter-spacing: 0.8px;
+        }
+
+        #chapter-hud {
+            position: absolute;
+            top: 15px;
+            left: 14px;
+            z-index: 8;
+            padding: 6px 12px;
+            border: 1px solid #8e7042;
+            border-radius: 5px;
+            background: rgba(22, 17, 13, 0.92);
+            font-family: 'Cinzel', serif;
+            font-size: 12px;
+            color: #f3c65f;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.78);
+        }
+
+        #location-banner {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(180deg, #2b231b 0%, #1a1510 100%);
+            border: 2px solid #7c6242;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.8);
+            padding: 6px 24px;
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            letter-spacing: 1.5px;
+            color: #e8cfa1;
+            z-index: 7;
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        #dialogue-box {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 82%;
+            max-width: 760px;
+            background: rgba(18, 15, 12, 0.95);
+            border: 3px ridge #a8844c;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.92);
+            padding: 14px 18px;
+            display: none;
+            align-items: center;
+            gap: 18px;
+            z-index: 20;
+            border-radius: 6px;
+        }
+
+        #dialogue-avatar {
+            width: 68px;
+            height: 68px;
+            overflow: hidden;
+            background: #2c241d;
+            border: 2px solid #7c6242;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            flex-shrink: 0;
+        }
+
+        #dialogue-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+        }
+
+        #dialogue-speaker {
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            color: #f3c65f;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+
+        #dialogue-text {
+            font-size: 17px;
+            color: #d8c7a3;
+            line-height: 1.4;
+        }
+
+        #dialogue-close {
+            margin-top: 8px;
+            background: #3a2e23;
+            border: 1px solid #7c6242;
+            color: #e8cfa1;
+            padding: 4px 12px;
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        #dialogue-close:hover {
+            background: #59442b;
+        }
+
+        #hud-panel {
+            width: 100%;
+            height: 32vh;
+            background-color: #231f1c;
+            background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.4) 100%);
+            border-top: 3px solid #6b5335;
+            display: flex;
+            box-sizing: border-box;
+            padding: 14px;
+            gap: 16px;
+        }
+
+        #text-box {
+            flex: 2.3;
+            background-color: #d8c7a3;
+            background-image: radial-gradient(ellipse at center, #e5d7b8 0%, #c4ae82 100%);
+            border: 4px ridge #7c6242;
+            box-shadow: inset 0 0 18px rgba(62, 42, 20, 0.65), 0 4px 8px rgba(0, 0, 0, 0.7);
+            padding: 14px 18px;
+            font-size: 18px;
+            line-height: 1.45;
+            overflow-y: auto;
+            color: #2b1d0e;
+        }
+
+        #text-box b {
+            color: #5c1a12;
+            font-family: 'Cinzel', serif;
+            font-size: 15px;
+        }
+
+        .choice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .choice-btn {
+            padding: 8px 12px;
+            border: 1px solid #7c6242;
+            border-radius: 3px;
+            background: #2c241d;
+            color: #f3e5c4;
+            font: 600 14px 'Cinzel', serif;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+
+        .choice-btn:hover {
+            background: #59442b;
+            border-color: #f3c65f;
+            transform: translateX(3px);
+        }
+
+        #inventory-box {
+            flex: 1;
+            background: linear-gradient(180deg, #1d1814 0%, #120f0c 100%);
+            border: 4px ridge #6b5335;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.9), 0 4px 8px rgba(0, 0, 0, 0.7);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #inventory-title {
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            color: #c9a66b;
+            margin-bottom: 10px;
+            text-align: center;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #4a3926;
+            padding-bottom: 5px;
+        }
+
+        #inventory-slots {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .slot {
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #2c241d 0%, #16120e 100%);
+            border: 3px solid #59442b;
+            box-shadow: inset 0 0 10px #000;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 28px;
+            transition: transform 0.15s, border-color 0.2s;
+        }
+
+        .slot:hover {
+            border-color: #a8844c;
+        }
+
+        .slot.selected {
+            border-color: #f3c65f;
+            box-shadow: 0 0 12px rgba(243, 198, 95, 0.6);
+            transform: scale(1.06);
+        }
+
+        @media (max-width: 700px) {
+            #viewport {
+                height: 56vh;
+            }
+
+            #hud-panel {
+                height: 44vh;
+                flex-direction: column;
+                padding: 8px;
+                gap: 8px;
+            }
+
+            #text-box {
+                font-size: 15px;
+                padding: 10px;
+            }
+
+            .slot {
+                width: 46px;
+                height: 46px;
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="game-container">
+        <div id="viewport">
+            <div id="scene-backdrop"></div>
+            <div id="scene-vignette"></div>
+
+            <div id="chapter-hud">ACTO I · EL UMBRAL DE PIEDRA</div>
+            <div id="location-banner">Aldea de la Niebla</div>
+
+            <div id="stage-character" class="is-hidden">
+                <img id="stage-character-img" src="" alt="Personaje en escena">
+            </div>
+
+            <div id="automaton-widget" onclick="activarMunecoAutomata()" title="Examinar autómata mecánico">
+                <span class="automaton-icon">🤡</span>
+                <span class="automaton-label">Autómata de Wyke</span>
+            </div>
+
+            <div id="dialogue-box">
+                <div id="dialogue-avatar">
+                    <img id="dialogue-avatar-img" src="" alt="" hidden>
+                    <span id="dialogue-avatar-fallback">👑</span>
+                </div>
+                <div>
+                    <div id="dialogue-speaker">Personaje</div>
+                    <div id="dialogue-text">Texto...</div>
+                    <button id="dialogue-close" onclick="cerrarDialogo()">Continuar</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="hud-panel">
+            <div id="text-box"></div>
+            <div id="inventory-box">
+                <div id="inventory-title">Alforja</div>
+                <div id="inventory-slots">
+                    <div class="slot" id="slot-0" onclick="seleccionarObjeto(0)" title="Vacío"></div>
+                    <div class="slot" id="slot-1" onclick="seleccionarObjeto(1)" title="Vacío"></div>
+                    <div class="slot" id="slot-2" onclick="seleccionarObjeto(2)" title="Vacío"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const IMG_PUEBLO = "img/moscuro/pueblo-asturiano.jpg";
+        const IMG_FORTALEZA = "img/moscuro/fortaleza_argul.png";
+        const IMG_REY = "img/moscuro/rey.jpg";
+        const IMG_MAGO = "img/moscuro/mistico.jpg";
+
+        const gameState = {
+            inventario: [],
+            objetoSeleccionado: null,
+            munecoActivado: 0
+        };
+
+        function reproducirRisaAutomata() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const notas = [520, 440, 560, 410, 590, 380];
+                notas.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "sawtooth";
+                    const inicio = ctx.currentTime + idx * 0.11;
+                    osc.frequency.setValueAtTime(freq, inicio);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.78, inicio + 0.09);
+
+                    gain.gain.setValueAtTime(0.06, inicio);
+                    gain.gain.exponentialRampToValueAtTime(0.001, inicio + 0.095);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(inicio);
+                    osc.stop(inicio + 0.1);
+                });
+            } catch (e) { }
+        }
+
+        function activarMunecoAutomata() {
+            const widget = document.getElementById("automaton-widget");
+            widget.classList.add("is-laughing");
+            reproducirRisaAutomata();
+            gameState.munecoActivado++;
+
+            setTimeout(() => widget.classList.remove("is-laughing"), 1400);
+
+            const frases = [
+                "El muñeco mecánico agita sus brazos de madera y suelta una carcajada metálica estridente. En su peana hay una placa grabada: <i>«Para Andrew y Milo, que jugaron hasta el último aliento»</i>.",
+                "El autómata gira la cabeza con un chasquido de engranajes y vuelve a reírse de ti: <i>«¡Ja-ja-já! ¿De verdad crees que eres el cazador y no la presa?»</i>"
+            ];
+            const texto = frases[(gameState.munecoActivado - 1) % frases.length];
+            mostrarDialogo("El Autómata de la Torre", "🤡", texto);
+        }
+
+        function actualizarInventario() {
+            for (let i = 0; i < 3; i++) {
+                const slot = document.getElementById(`slot-${i}`);
+                const item = gameState.inventario[i];
+                slot.classList.toggle("selected", item && gameState.objetoSeleccionado === item.id);
+                if (item) {
+                    slot.textContent = item.icono;
+                    slot.title = item.nombre;
+                } else {
+                    slot.textContent = "";
+                    slot.title = "Vacío";
+                }
+            }
+        }
+
+        function darObjeto(item) {
+            if (!gameState.inventario.some(i => i.id === item.id) && gameState.inventario.length < 3) {
+                gameState.inventario.push(item);
+                actualizarInventario();
+            }
+        }
+
+        function quitarObjeto(id) {
+            gameState.inventario = gameState.inventario.filter(i => i.id !== id);
+            if (gameState.objetoSeleccionado === id) gameState.objetoSeleccionado = null;
+            actualizarInventario();
+        }
+
+        function seleccionarObjeto(index) {
+            const item = gameState.inventario[index];
+            if (!item) return;
+            gameState.objetoSeleccionado = gameState.objetoSeleccionado === item.id ? null : item.id;
+            actualizarInventario();
+            if (gameState.objetoSeleccionado) {
+                document.getElementById("text-box").innerHTML += `<p>Sostienes: <b>${item.nombre}</b>.</p>`;
+            }
+        }
+
+        function mostrarDialogo(nombre, avatar, texto) {
+            document.getElementById("dialogue-speaker").textContent = nombre;
+            const img = document.getElementById("dialogue-avatar-img");
+            const fb = document.getElementById("dialogue-avatar-fallback");
+
+            if (avatar && (avatar.includes("/") || avatar.includes("."))) {
+                img.src = avatar;
+                img.hidden = false;
+                fb.hidden = true;
+                img.onerror = () => {
+                    img.hidden = true;
+                    fb.textContent = "👑";
+                    fb.hidden = false;
+                };
+            } else {
+                img.hidden = true;
+                fb.textContent = avatar || "👑";
+                fb.hidden = false;
+            }
+
+            document.getElementById("dialogue-text").innerHTML = texto;
+            document.getElementById("dialogue-box").style.display = "flex";
+        }
+
+        function cerrarDialogo() {
+            document.getElementById("dialogue-box").style.display = "none";
+        }
+
+        function configurarEscena({ capitulo, lugar, fondo, personajeImg, mostrarAutomata, textoHTML, opciones }) {
+            document.getElementById("chapter-hud").textContent = capitulo;
+            document.getElementById("location-banner").textContent = lugar;
+
+            const backdrop = document.getElementById("scene-backdrop");
+            backdrop.style.backgroundImage = fondo ? `url('${fondo}')` : "none";
+
+            backdrop.classList.toggle("is-fortress", fondo === IMG_FORTALEZA);
+
+            const charStage = document.getElementById("stage-character");
+            const charImg = document.getElementById("stage-character-img");
+            if (personajeImg) {
+                charImg.src = personajeImg;
+                charStage.classList.remove("is-hidden");
+            } else {
+                charStage.classList.add("is-hidden");
+            }
+
+            document.getElementById("automaton-widget").style.display = mostrarAutomata ? "block" : "none";
+
+            const textBox = document.getElementById("text-box");
+            textBox.innerHTML = textoHTML;
+
+            if (opciones && opciones.length > 0) {
+                const list = document.createElement("div");
+                list.className = "choice-list";
+                opciones.forEach(op => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "choice-btn";
+                    btn.textContent = op.label;
+                    btn.onclick = op.action;
+                    list.appendChild(btn);
+                });
+                textBox.appendChild(list);
+            }
+        }
+
+        // ================= ESCENAS =================
+
+        function escena1_AldeaBrumosa() {
+            cerrarDialogo();
+            configurarEscena({
+                capitulo: "ACTO I · EL CAMINO DE PIEDRA",
+                lugar: "Aldea de la Niebla",
+                fondo: IMG_PUEBLO,
+                personajeImg: null,
+                mostrarAutomata: false,
+                textoHTML: `<b>Aldea de la Niebla:</b> La bruma envuelve el camino empedrado entre viejos muros de piedra y un hórreo silencioso. Siguiendo los rumores sobre la hija del rey, el sendero asciende hacia una imponente fortaleza de torres almenadas.`,
+                opciones: [
+                    {
+                        label: "🏰 Avanzar hasta la Fortaleza",
+                        action: escena2_LaFortaleza
+                    }
+                ]
+            });
+        }
+
+        function escena2_LaFortaleza() {
+            cerrarDialogo();
+            configurarEscena({
+                capitulo: "ACTO I · LA FORTALEZA",
+                lugar: "Fortaleza de Piedra",
+                fondo: IMG_FORTALEZA,
+                personajeImg: null,
+                mostrarAutomata: false,
+                textoHTML: `<b>La Fortaleza:</b> Ante ti se alza la mole de piedra con sus torres y matacanes recortados contra el cielo sombrío. Contra todo pronóstico, el portón se abre sin hostilidad y un emisario te conduce a la sala donde aguarda el soberano para la cena.`,
+                opciones: [
+                    {
+                        label: "🍷 Pasar a la cena con el Rey",
+                        action: escena3_CenaConElRey
+                    },
+                    {
+                        label: "🔍 Observar los muros y torres antes de entrar",
+                        action: () => {
+                            mostrarDialogo("Observación", "🏰", "La fortaleza parece un bastión inexpugnable, pero la calma de la guardia resulta extraña: como si cada movimiento dentro de estas piedras estuviera ya ensayado.");
+                        }
+                    }
+                ]
+            });
+        }
+
+        function escena3_CenaConElRey() {
+            cerrarDialogo();
+            configurarEscena({
+                capitulo: "ACTO I · LA CENA DEL SOBERANO",
+                lugar: "Salón de la Fortaleza",
+                fondo: IMG_FORTALEZA,
+                personajeImg: IMG_REY,
+                mostrarAutomata: false,
+                textoHTML: `<b>La Cena:</b> Te sorprende el trato del Rey. Lejos de la dureza que esperabas en un lugar tan sombrío, se muestra educado, amable y exquisitamente formal. Conversa con elegancia y te sirve vino... hasta que saca a relucir lo que sabe sobre tu búsqueda de la princesa.`,
+                opciones: [
+                    {
+                        label: "🎭 Escuchar su proposición del robo y el chantaje",
+                        action: escena3B_ChantajeEnLaCena
+                    },
+                    {
+                        label: "👑 Insistir en el paradero de la hija del rey",
+                        action: () => {
+                            mostrarDialogo("Rey de la Fortaleza", IMG_REY, "«Sé más de esa muchacha de lo que imaginas, huésped mío. Pero antes de hablar de linajes y coronas, terminemos este brindis y hablemos de un pequeño encargo.»");
+                        }
+                    }
+                ]
+            });
+        }
+
+        function escena3B_ChantajeEnLaCena() {
+            mostrarDialogo(
+                "Rey de la Fortaleza",
+                IMG_REY,
+                "«Sé que buscas a la princesa. Yo conozco el rastro que siguió tras abandonar los dominios anteriores... pero a cambio necesito que robes esta noche un <b>Medallón de Zafiro</b> a mi antiguo consejero, un mago que vive en la torre. Él lo tiene asegurado con un pacto arcano y cobrará el seguro; tú simularás ser un ladrón disfrazado. Si te niegas, te cerraré las puertas y entregaré tu rastro a quienes te persiguen.»"
+            );
+
+            configurarEscena({
+                capitulo: "ACTO I · EL CHANTAJE",
+                lugar: "Salón de la Fortaleza",
+                fondo: IMG_FORTALEZA,
+                personajeImg: IMG_REY,
+                mostrarAutomata: false,
+                textoHTML: `<b>La Proposición:</b> Con modales impecables pero una frialdad calculada, el Rey te chantajea usando la búsqueda de la princesa. Para el golpe te entrega un disfraz ridículo de saltimbanqui y una ganzúa.`,
+                opciones: [
+                    {
+                        label: "🌅 Aceptar el plan y partir a la mañana siguiente hacia la torre del mago",
+                        action: () => {
+                            darObjeto({ id: "disfraz", nombre: "Disfraz de Saltimbanqui", icono: "🎭" });
+                            darObjeto({ id: "ganzua", nombre: "Ganzúa", icono: "🗝️" });
+                            escena4_MananaEnLaTorre();
+                        }
+                    },
+                    {
+                        label: "🚫 Negarte en redondo",
+                        action: () => {
+                            mostrarDialogo("Rey de la Fortaleza", IMG_REY, "«Qué lástima. La noche es larga y mis hombres conocen cada paso de este recinto. Piénsalo con calma antes de que amanezca.»");
+                        }
+                    }
+                ]
+            });
+        }
+
+        function escena4_MananaEnLaTorre() {
+            cerrarDialogo();
+            configurarEscena({
+                capitulo: "ACTO II · A LA MAÑANA SIGUIENTE",
+                lugar: "La Torre del Mago",
+                fondo: IMG_FORTALEZA,
+                personajeImg: null,
+                mostrarAutomata: true,
+                textoHTML: `<b>A la Mañana Siguiente:</b> Llegas a la torre donde reside el mago. En el interior abovedado y sombrío aguarda un <b>muñeco mecánico</b> en un rincón y el <b>Medallón de Zafiro</b> sobre una mesa de piedra.`,
+                opciones: [
+                    {
+                        label: "🎭 Vestir el disfraz e intentar llevar el medallón",
+                        action: escena4B_TrampaDelMago
+                    },
+                    {
+                        label: "🤡 Probar el muñeco mecánico antes de actuar",
+                        action: activarMunecoAutomata
+                    }
+                ]
+            });
+        }
+
+        function escena4B_TrampaDelMago() {
+            cerrarDialogo();
+            activarMunecoAutomata();
+            quitarObjeto("disfraz");
+            quitarObjeto("ganzua");
+
+            configurarEscena({
+                capitulo: "ACTO II · EL GIRO DEL MAGO",
+                lugar: "La Torre del Mago",
+                fondo: IMG_FORTALEZA,
+                personajeImg: IMG_MAGO,
+                mostrarAutomata: true,
+                textoHTML: `<b>La Emboscada:</b> Al tomar el medallón, el Mago aparece ante ti con su túnica rúnica. Te revela que todo era una trampa urdida con el Rey para humillarte y justificar eliminarte como intruso... y lanza un rayo de energía que resulta ser una ilusión inofensiva mientras ríe de tu susto.`,
+                opciones: [
+                    {
+                        label: "🕵️ Volver disfrazado como Inquisidor para devolverles el engaño",
+                        action: escena5_RegresoDisfrazado
+                    }
+                ]
+            });
+        }
+
+        function escena5_RegresoDisfrazado() {
+            cerrarDialogo();
+            darObjeto({ id: "prueba-falsa", nombre: "Pista Plantada", icono: "📜" });
+
+            configurarEscena({
+                capitulo: "ACTO III · LA REVANCHA",
+                lugar: "La Fortaleza",
+                fondo: IMG_FORTALEZA,
+                personajeImg: IMG_REY,
+                mostrarAutomata: false,
+                textoHTML: `<b>El Regreso:</b> Vuelves a la fortaleza disfrazado como un severo Inquisidor. Usas falsas pruebas y argucias para poner al Rey entre la espada y la pared hasta que confiesa la verdad sobre la trampa y el rastro de la princesa.`,
+                opciones: [
+                    {
+                        label: "🎭 Revelar tu identidad y reclamar la pista de la princesa",
+                        action: escenaFinal
+                    }
+                ]
+            });
+        }
+
+        function escenaFinal() {
+            cerrarDialogo();
+            quitarObjeto("prueba-falsa");
+            darObjeto({ id: "rastro-princesa", nombre: "Rastro de la Princesa", icono: "👑" });
+
+            mostrarDialogo(
+                "Rey de la Fortaleza",
+                IMG_REY,
+                "«¡Eras tú! Has jugado con mis propias cartas... Está bien, toma el rastro de la princesa hacia los siguientes dominios y deja esta fortaleza en paz.»"
+            );
+
+            configurarEscena({
+                capitulo: "FIN DEL EPISODIO",
+                lugar: "Fortaleza · Homenaje a La Huella",
+                fondo: IMG_FORTALEZA,
+                personajeImg: IMG_REY,
+                mostrarAutomata: false,
+                textoHTML: `<b>Has superado el duelo de ingenio:</b> Con astucia y manipulaciones has logrado darle la vuelta al engaño y obtener el rastro de la hija del rey para retomar tu aventura principal.`,
+                opciones: [
+                    {
+                        label: "🔄 Reiniciar este episodio",
+                        action: () => {
+                            gameState.inventario = [];
+                            gameState.objetoSeleccionado = null;
+                            actualizarInventario();
+                            escena1_AldeaBrumosa();
+                        }
+                    }
+                ]
+            });
+        }
+
+        escena1_AldeaBrumosa();
+    </script>
+</body>
+
+</html>

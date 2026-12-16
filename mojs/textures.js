@@ -1,44 +1,82 @@
-export function limpiarFondoSprite(urlImagen, callback) {
+/**
+ * Carga una hoja de sprites y, si hace falta, le quita el fondo gris/negro.
+ * callback(urlOData, anchoCelda, altoCelda, info)
+ *
+ * opciones:
+ *   columns / rows  Cómo está dividida la hoja (6x3 por defecto: la del anciano).
+ *   hoja(ancho, alto) -> { columns, rows }  Alternativa a columns/rows para deducirlo de la imagen.
+ *   limpiar         true (por defecto), false, o "auto": limpia solo si la imagen NO trae ya transparencia.
+ *   onError(error)  Se llama si la imagen no se puede cargar.
+ */
+export function limpiarFondoSprite(urlImagen, callback, opciones = {}) {
+    const { columns = 6, rows = 3, hoja = null, limpiar = true, onError = null } = opciones;
     const img = new Image();
     img.crossOrigin = "Anonymous";
-    img.onload = function () {
-        const tempCanvas = document.createElement("canvas");
-        tempCanvas.width = img.width;
-        tempCanvas.height = img.height;
-        const ctx = tempCanvas.getContext("2d");
-        ctx.drawImage(img, 0, 0);
 
-        const imgData = ctx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
-        const data = imgData.data;
-
-        for (let i = 0; i < data.length; i += 4) {
-            const r = data[i];
-            const g = data[i + 1];
-            const b = data[i + 2];
-
-            const maxDiff = Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b));
-            const esGrisFondo = maxDiff < 12 && r > 40 && r < 220;
-            const esLineaNegra = r < 25 && g < 25 && b < 25;
-
-            if (esGrisFondo || esLineaNegra) {
-                data[i + 3] = 0;
-            }
-        }
-
-        ctx.putImageData(imgData, 0, 0);
-        const columns = 6;
-        const rows = 3;
-        callback(
-            tempCanvas.toDataURL("image/png"),
-            Math.floor(img.width / columns),
-            Math.floor(img.height / rows)
-        );
+    img.onerror = function () {
+        const error = new Error(`No se pudo cargar el sprite "${urlImagen}". Revisa la ruta y que el archivo exista.`);
+        console.error("[mundo-oscuro]", error.message);
+        if (onError) onError(error);
     };
+
+    img.onload = function () {
+        const hojaFinal = hoja ? hoja(img.width, img.height) : { columns, rows };
+        const celdaAncho = Math.max(1, Math.floor(img.width / hojaFinal.columns));
+        const celdaAlto = Math.max(1, Math.floor(img.height / hojaFinal.rows));
+        const info = { ancho: img.width, alto: img.height, columns: hojaFinal.columns, rows: hojaFinal.rows, limpiado: false };
+
+        try {
+            const tempCanvas = document.createElement("canvas");
+            tempCanvas.width = img.width;
+            tempCanvas.height = img.height;
+            const ctx = tempCanvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+
+            const imgData = ctx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+            const data = imgData.data;
+
+            // ¿Ya es transparente? Se mira el alfa de las cuatro esquinas.
+            const esquinas = [
+                0,
+                (img.width - 1) * 4,
+                (img.height - 1) * img.width * 4,
+                ((img.height - 1) * img.width + img.width - 1) * 4
+            ];
+            const yaTransparente = esquinas.every(i => data[i + 3] < 128);
+            const debeLimpiar = limpiar === "auto" ? !yaTransparente : Boolean(limpiar);
+
+            if (debeLimpiar) {
+                for (let i = 0; i < data.length; i += 4) {
+                    const r = data[i];
+                    const g = data[i + 1];
+                    const b = data[i + 2];
+
+                    const maxDiff = Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b));
+                    const esGrisFondo = maxDiff < 12 && r > 40 && r < 220;
+                    const esLineaNegra = r < 25 && g < 25 && b < 25;
+
+                    if (esGrisFondo || esLineaNegra) {
+                        data[i + 3] = 0;
+                    }
+                }
+                ctx.putImageData(imgData, 0, 0);
+                info.limpiado = true;
+            }
+
+            callback(debeLimpiar ? tempCanvas.toDataURL("image/png") : urlImagen, celdaAncho, celdaAlto, info);
+        } catch (error) {
+            // Con el canvas "contaminado" (p. ej. abriendo el HTML desde file://) no se puede leer el píxel:
+            // se usa la imagen tal cual, sin limpiar, en vez de dejar el sprite sin crear.
+            console.warn("[mundo-oscuro] No se pudo limpiar el fondo de", urlImagen, "-", error.message);
+            callback(urlImagen, celdaAncho, celdaAlto, info);
+        }
+    };
+
     img.src = urlImagen;
 }
 
-export function crearTexturaPiedra(scene) {
-    const tex = new BABYLON.DynamicTexture("piedraTex", 512, scene, false);
+export function crearTexturaPiedra(scene, { escala = 2.5, nombre = "piedraTex", brillo = 1 } = {}) {
+    const tex = new BABYLON.DynamicTexture(nombre, 512, scene, false);
     const ctx = tex.getContext();
     let seed = 8147;
     const aleatorio = () => {
@@ -52,7 +90,7 @@ export function crearTexturaPiedra(scene) {
         const y = row * 64;
         const offset = row % 2 === 0 ? 0 : -64;
         for (let x = offset; x < 512; x += 128) {
-            const tone = 67 + Math.floor(aleatorio() * 28);
+            const tone = Math.min(247, Math.floor((67 + Math.floor(aleatorio() * 28)) * brillo));
             ctx.fillStyle = `rgb(${tone}, ${tone + 3}, ${tone + 8})`;
             ctx.fillRect(x + 3, y + 3, 122, 58);
             ctx.fillStyle = "rgba(211, 222, 230, 0.12)";
@@ -74,8 +112,8 @@ export function crearTexturaPiedra(scene) {
     }
 
     tex.update();
-    tex.uScale = 2.5;
-    tex.vScale = 2.5;
+    tex.uScale = escala;
+    tex.vScale = escala;
     tex.wrapU = BABYLON.Texture.WRAP_ADDRESSMODE;
     tex.wrapV = BABYLON.Texture.WRAP_ADDRESSMODE;
     return tex;
@@ -281,26 +319,126 @@ export function construirRuinasExteriores(scene, matPiedra) {
     arcoDintel.isPickable = false;
 }
 
-function crearParedLaberinto(scene, material, x, z, width, depth) {
-    const wall = BABYLON.MeshBuilder.CreateBox(
-        `maze-wall-${x}-${z}-${width}-${depth}`,
-        { width, height: 4, depth },
-        scene
-    );
-    wall.position.set(x, 2, z);
-    wall.material = material;
+const ALTURA_MURO = 5;
+const GROSOR_MURO = 1;
+const BALDOSA = 4; // metros de pared que cubre una repetición de la textura
+
+/** Repite la textura según el tamaño real de cada cara, para que los ladrillos no se estiren. */
+function ajustarUVsAlTamano(mesh, ancho, alto, fondo) {
+    const uvs = mesh.getVerticesData(BABYLON.VertexBuffer.UVKind);
+    const normales = mesh.getVerticesData(BABYLON.VertexBuffer.NormalKind);
+    if (!uvs || !normales) return;
+
+    for (let i = 0; i < normales.length / 3; i++) {
+        const nx = Math.abs(normales[i * 3]);
+        const ny = Math.abs(normales[i * 3 + 1]);
+        let repU;
+        let repV;
+        if (ny > 0.5) { repU = ancho / BALDOSA; repV = fondo / BALDOSA; }          // tapa superior / inferior
+        else if (nx > 0.5) { repU = fondo / BALDOSA; repV = alto / BALDOSA; }       // caras que miran a ±X
+        else { repU = ancho / BALDOSA; repV = alto / BALDOSA; }                     // caras que miran a ±Z
+        uvs[i * 2] *= repU;
+        uvs[i * 2 + 1] *= repV;
+    }
+    mesh.setVerticesData(BABYLON.VertexBuffer.UVKind, uvs);
 }
 
-export function construirLaberinto(scene, material) {
-    [
-        [25, 38, 50, 1], [25, 65, 50, 1],
-        [0, 51, 1, 28], [50, 51, 1, 28],
-        [14, 43, 1, 10], [14, 59, 1, 10],
-        [26, 43, 1, 10], [26, 59, 1, 10],
-        [38, 43, 1, 10], [38, 59, 1, 10],
-        [7, 48, 10, 1], [20, 48, 10, 1],
-        [7, 54, 10, 1], [20, 54, 10, 1]
-    ].forEach(([x, z, width, depth]) => {
-        crearParedLaberinto(scene, material, x, z, width, depth);
+/** Un muro recto entre dos puntos de su línea central (alineado a los ejes). Se alarga medio grosor por punta para cerrar las esquinas. */
+function crearMuroLaberinto(scene, material, [x1, z1, x2, z2], indice) {
+    const recorreX = z1 === z2;
+    const largo = Math.abs(recorreX ? x2 - x1 : z2 - z1) + GROSOR_MURO;
+    const ancho = recorreX ? largo : GROSOR_MURO;
+    const fondo = recorreX ? GROSOR_MURO : largo;
+
+    const muro = BABYLON.MeshBuilder.CreateBox(
+        `maze-wall-${indice}`,
+        { width: ancho, height: ALTURA_MURO, depth: fondo },
+        scene
+    );
+    muro.position.set((x1 + x2) / 2, ALTURA_MURO / 2, (z1 + z2) / 2);
+    muro.material = material;
+    ajustarUVsAlTamano(muro, ancho, ALTURA_MURO, fondo);
+    return muro;
+}
+
+/**
+ * Plano del laberinto (x: 0–50, z: 38–65). Líneas centrales de los muros:
+ *
+ *  - Pasillo de entrada: x = 15 (ancho 4), de z = 38 a z = 49. Hueco en el muro norte.
+ *  - Pasillo principal:  z = 52 (ancho 5), de x = 0 a x = 50. Es el que recorren los nodos del juego.
+ *  - Hueco de la puerta de salida en el muro este (z 50,5 – 53,5).
+ *  - Callejones sin salida: uno al norte (x = 35) y dos al sur (x = 8 y x = 28).
+ */
+const SEGMENTOS_LABERINTO = [
+    // Perímetro
+    [0, 38, 12.5, 38], [17.5, 38, 50, 38],
+    [0, 38, 0, 65],
+    [50, 38, 50, 50], [50, 54, 50, 65],
+    [0, 65, 50, 65],
+    // Pasillo de entrada
+    [12.5, 38, 12.5, 49], [17.5, 38, 17.5, 49],
+    // Pasillo principal: pared norte (huecos en x 13–17 y 33–37) y pared sur (huecos en x 6–10 y 26–30)
+    [0, 49, 12.5, 49], [17.5, 49, 32.5, 49], [37.5, 49, 50, 49],
+    [0, 55, 5.5, 55], [10.5, 55, 25.5, 55], [30.5, 55, 50, 55],
+    // Callejones sin salida
+    [32.5, 38, 32.5, 49], [37.5, 38, 37.5, 49],
+    [5.5, 55, 5.5, 65], [10.5, 55, 10.5, 65],
+    [25.5, 55, 25.5, 65], [30.5, 55, 30.5, 65]
+];
+
+// [x, z, mira a]  (mira a: -1 = pared que da al norte, 1 = pared que da al sur, 0 = pared oeste/este)
+const ANTORCHAS_LABERINTO = [
+    [13.2, 41, 0], [16.8, 45, 0],
+    [6, 49.7, 1], [23, 49.7, 1], [43, 49.7, 1],
+    [15, 54.3, -1], [36, 54.3, -1], [47, 54.3, -1]
+];
+
+export function construirLaberinto(scene) {
+    const materialMuro = new BABYLON.StandardMaterial("matMuroLaberinto", scene);
+    materialMuro.diffuseTexture = crearTexturaPiedra(scene, { escala: 1, nombre: "muroLaberintoTex", brillo: 1.45 });
+    materialMuro.specularColor = new BABYLON.Color3(0.08, 0.08, 0.1);
+    materialMuro.emissiveColor = new BABYLON.Color3(0.05, 0.05, 0.07);
+    materialMuro.maxSimultaneousLights = 8; // hay más de 4 luces en la escena
+
+    SEGMENTOS_LABERINTO.forEach((segmento, indice) => crearMuroLaberinto(scene, materialMuro, segmento, indice));
+
+    // Dintel sobre el hueco de la puerta de salida (la puerta de madera mide 3,4 de alto)
+    const dintel = BABYLON.MeshBuilder.CreateBox("maze-dintel-salida", { width: GROSOR_MURO, height: ALTURA_MURO - 3.4, depth: 3.2 }, scene);
+    dintel.position.set(50, 3.4 + (ALTURA_MURO - 3.4) / 2, 52);
+    dintel.material = materialMuro;
+    ajustarUVsAlTamano(dintel, GROSOR_MURO, ALTURA_MURO - 3.4, 3.2);
+
+    // Suelo de losas: sin él, el laberinto estaría sobre la hierba
+    const texturaSuelo = crearTexturaPiedra(scene, { escala: 1, nombre: "sueloLaberintoTex", brillo: 1.15 });
+    texturaSuelo.uScale = 51 / BALDOSA;
+    texturaSuelo.vScale = 28 / BALDOSA;
+    const materialSuelo = new BABYLON.StandardMaterial("matSueloLaberinto", scene);
+    materialSuelo.diffuseTexture = texturaSuelo;
+    materialSuelo.specularColor = new BABYLON.Color3(0.05, 0.05, 0.06);
+    materialSuelo.maxSimultaneousLights = 8;
+    const suelo = BABYLON.MeshBuilder.CreateGround("maze-floor", { width: 51, height: 28 }, scene);
+    suelo.position.set(25, 0.02, 51.5);
+    suelo.material = materialSuelo;
+
+    // Antorchas: solo decorativas (no son luces), para que se adivine el pasillo en la penumbra
+    const materialPalo = new BABYLON.StandardMaterial("matAntorchaPalo", scene);
+    materialPalo.diffuseColor = new BABYLON.Color3(0.22, 0.13, 0.07);
+    const materialLlama = new BABYLON.StandardMaterial("matAntorchaLlama", scene);
+    materialLlama.emissiveColor = new BABYLON.Color3(1, 0.62, 0.22);
+    materialLlama.disableLighting = true;
+
+    ANTORCHAS_LABERINTO.forEach(([x, z], indice) => {
+        const palo = BABYLON.MeshBuilder.CreateCylinder(`maze-antorcha-palo-${indice}`, { height: 0.7, diameter: 0.12 }, scene);
+        palo.position.set(x, 2.2, z);
+        palo.material = materialPalo;
+        palo.isPickable = false;
+
+        const llama = BABYLON.MeshBuilder.CreateSphere(`maze-antorcha-llama-${indice}`, { diameter: 0.3, segments: 8 }, scene);
+        llama.position.set(x, 2.75, z);
+        llama.scaling.y = 1.5;
+        llama.material = materialLlama;
+        llama.isPickable = false;
     });
+
+    return { materialMuro, materialSuelo };
 }

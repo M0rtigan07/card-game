@@ -1,0 +1,1292 @@
+# GAME DESIGN DOCUMENT (GDD)
+# MUNDO OSCURO: TRAS LAS HUELLAS DE LA HIJA DEL REY
+
+Versión: 1.0
+
+Autor: Manu Bravo
+
+Motor: Babylon.js
+
+Género: Aventura narrativa RPG con exploración
+
+Inspiraciones:
+
+- Resident Evil clásico
+- Gabriel Knight
+- Broken Sword
+- Monkey Island
+- Quest for Glory
+
+---
+
+# 1. VISIÓN GENERAL
+
+## Concepto
+
+Mundo Oscuro es una aventura narrativa centrada en la búsqueda de la hija desaparecida del rey.
+
+El juego combina:
+
+- Exploración.
+- Conversaciones.
+- Investigación.
+- Puzles.
+- Combates puntuales.
+- Eventos dinámicos.
+
+El objetivo no es crear un mundo abierto, sino una sucesión de escenarios interconectados donde cada lugar tenga importancia narrativa.
+
+---
+
+# 2. PILARES DEL DISEÑO
+
+## Pilar 1: Historia dirigida
+
+La historia principal siempre avanza siguiendo una estructura definida.
+
+El jugador puede descubrir información de distintas formas, pero los acontecimientos fundamentales permanecen constantes.
+
+---
+
+## Pilar 2: Exploración significativa
+
+Cada estancia debe contener al menos uno de los siguientes elementos:
+
+- Información.
+- Personaje.
+- Objeto.
+- Evento.
+- Secreto.
+
+Nunca existirán habitaciones vacías sin propósito narrativo.
+
+---
+
+## Pilar 3: Rejugabilidad
+
+Cada partida debe ofrecer variaciones.
+
+La narrativa principal permanece estable.
+
+Los elementos secundarios cambian mediante sistemas aleatorios controlados.
+
+---
+
+## Pilar 4: Modularidad
+
+Todo el contenido debe poder ampliarse añadiendo nuevos archivos sin modificar el núcleo del motor.
+
+---
+
+# 3. FLUJO NARRATIVO PRINCIPAL
+
+## ACTO I
+
+### Llegada al Mundo Oscuro
+
+- Aparición del protagonista.
+- Descubrimiento de la cabaña.
+- Introducción al misterio principal.
+
+---
+
+### Cabaña de Piedra
+
+Elementos:
+
+- Pergamino antiguo.
+- Prisionero o prisionera.
+- Primeras pistas.
+
+Objetivos:
+
+- Introducir mecánicas.
+- Presentar decisiones.
+- Incorporar posibles aliados.
+
+---
+
+### Anciano Místico
+
+Funciones:
+
+- Tutor inicial.
+- Contexto del mundo.
+- Guía narrativa.
+
+---
+
+### Monolito
+
+Objetivos:
+
+- Encontrar llave.
+- Abrir acceso al laberinto.
+
+---
+
+### Laberinto
+
+Objetivos:
+
+- Seguir las huellas de la princesa.
+- Superar al minotauro.
+- Descubrir nuevas pistas.
+
+Final:
+
+- Salida hacia Argul.
+
+---
+
+## ACTO II
+
+### Sendero de la Niebla
+
+Zona de transición.
+
+Función:
+
+- Cambio de tono.
+- Presentación de Argul.
+
+---
+
+### Puente de Argul
+
+NPC principal:
+
+Bran, Centauro del Norte.
+
+Funciones:
+
+- Introducir Argul.
+- Introducir el Cuélebre.
+- Relacionar ambos con la princesa.
+
+---
+
+### Cueva del Cuélebre
+
+Objetivos:
+
+- Investigar.
+- Combatir o superar al Cuélebre.
+- Recuperar una pista.
+
+Posibles pistas:
+
+- Diario.
+- Carta.
+- Broche.
+- Medallón.
+- Mapa.
+
+Todas apuntan a Argul y posteriormente a la fortaleza.
+
+---
+
+### Pueblo de Argul
+
+Ubicaciones:
+
+- Entrada.
+- Plaza.
+- Taberna.
+- Casas.
+- Camino a la fortaleza.
+
+Objetivos:
+
+- Obtener información.
+- Validar la pista encontrada.
+- Descubrir la existencia de la fortaleza.
+
+---
+
+## ACTO III
+
+### Fortaleza de Argul
+
+Primer gran escenario modular.
+
+Objetivos:
+
+- Investigar.
+- Hablar con personajes.
+- Descubrir la conspiración.
+- Encontrar el siguiente rastro de la princesa.
+
+---
+
+# 4. ARQUITECTURA DE ESCENARIOS
+
+## Filosofía
+
+El juego se construye mediante estancias conectadas.
+
+Cada estancia posee:
+
+- Geometría.
+- Eventos.
+- NPCs.
+- Objetos.
+- Salidas.
+
+---
+
+## Definición de una estancia
+
+Ejemplo:
+
+```js
+{
+    id:"biblioteca",
+
+    nombre:"Biblioteca Maldita",
+
+    environment:"library",
+
+    npcs:["bibliotecario"],
+
+    exits:{
+        south:"vestibulo",
+        north:"archivo"
+    },
+
+    events:[
+        "libroMaldito"
+    ]
+}
+```
+
+---
+
+# 5. SISTEMA DE EXPLORACIÓN
+
+## Modelo
+
+Exploración 3D mediante Babylon.js.
+
+Características:
+
+- Colisiones.
+- Gravedad.
+- Interacciones mediante clic.
+- Sprites animados para NPCs.
+
+---
+
+## Cambio de zonas
+
+El desplazamiento entre zonas se realiza mediante:
+
+- Puertas.
+- Escaleras.
+- Portales.
+- Pasajes.
+
+---
+
+## Cambio de plantas
+
+Método:
+
+1. Jugador interactúa.
+2. Fundido.
+3. Imagen de transición.
+4. Sonido ambiental.
+5. Carga de la nueva planta.
+
+Inspirado en Resident Evil clásico.
+
+---
+
+# 6. SISTEMA DE FORTALEZA
+
+## Objetivo
+
+Crear un gran escenario dividido en estancias memorables.
+
+---
+
+## Planta Baja
+
+- Vestíbulo.
+- Cocina.
+- Comedor.
+- Salón principal.
+
+---
+
+## Planta Noble
+
+- Biblioteca.
+- Galería.
+- Dormitorios.
+
+---
+
+## Torre
+
+- Laboratorio.
+- Observatorio.
+- Archivo arcano.
+
+---
+
+## Mazmorras
+
+- Celdas.
+- Cripta.
+- Cámaras ocultas.
+
+---
+
+## Habitaciones especiales
+
+- Capilla Maldita.
+- Cámara Secreta.
+- Sala del Trono.
+- Archivo Prohibido.
+
+---
+
+# 7. SISTEMA DE NPCS
+
+## Representación
+
+Los NPCs utilizan:
+
+- PNG con transparencia.
+- Sprites animados.
+- Billboards.
+
+---
+
+## Beneficios
+
+- Menor consumo.
+- Desarrollo más rápido.
+- Aspecto visual coherente.
+
+---
+
+## Tipos
+
+### Principales
+
+- Anciano.
+- Bran.
+- Rey.
+- Mago.
+
+### Secundarios
+
+- Tabernero.
+- Guardias.
+- Mercaderes.
+- Aldeanos.
+
+### Especiales
+
+- Fantasmas.
+- Prisioneros.
+- Entidades.
+
+---
+
+# 8. SISTEMA DE EVENTOS
+
+Cada estancia puede ejecutar eventos.
+
+---
+
+## Eventos de entrada
+
+```js
+onEnter()
+```
+
+Ejemplos:
+
+- Aparición.
+- Diálogo.
+- Cinemática.
+
+---
+
+## Eventos de salida
+
+```js
+onExit()
+```
+
+Ejemplos:
+
+- Guardado.
+- Activación de emboscadas.
+
+---
+
+## Eventos persistentes
+
+```js
+always()
+```
+
+Ejemplos:
+
+- Luces.
+- Sonidos.
+- Fantasmas.
+
+---
+
+# 9. SISTEMA DE IA GENERATIVA
+
+Proveedor:
+
+Groq.
+
+---
+
+## Objetivo
+
+Aumentar la variedad.
+
+Nunca controlar la historia principal.
+
+---
+
+## Permitido
+
+- Rumores.
+- Conversaciones menores.
+- Libros.
+- Inscripciones.
+- Cartas.
+- Historias locales.
+- Eventos aleatorios.
+
+---
+
+## Prohibido
+
+- Alterar la trama principal.
+- Alterar objetivos principales.
+- Contradecir la narrativa.
+
+---
+
+# 10. REJUGABILIDAD
+
+## Sistema de semilla
+
+Cada partida genera:
+
+```text
+seed = XXXXX
+```
+
+Todo el contenido aleatorio depende de esa semilla.
+
+---
+
+## Variables
+
+### NPC encontrados
+
+Ejemplo:
+
+- Mercader.
+- Pastor.
+- Monje.
+- Anciana.
+
+---
+
+### Eventos
+
+Ejemplo:
+
+- Fantasma.
+- Objeto perdido.
+- Libro raro.
+- Rumor.
+
+---
+
+### Objetos
+
+Ejemplo:
+
+- Cartas.
+- Documentos.
+- Tesoros menores.
+
+---
+
+# 11. ESTRUCTURA DEL PROYECTO
+
+```text
+core/
+
+engine.js
+roomManager.js
+npcManager.js
+eventManager.js
+inventory.js
+saveManager.js
+
+rooms/
+
+cabin/
+elder/
+labyrinth/
+argul/
+fortress/
+
+rooms/fortress/
+
+vestibulo.js
+biblioteca.js
+salon.js
+torre.js
+mazmorras.js
+
+events/
+
+minotaur.js
+cuelebre.js
+fantasma.js
+libroMaldito.js
+
+npcs/
+
+anciano.js
+bran.js
+rey.js
+mago.js
+guardia.js
+
+textures/
+
+stone.js
+wood.js
+library.js
+dungeon.js
+
+ui/
+
+dialogue.js
+journal.js
+inventory.js
+```
+
+---
+
+# 12. ESCALABILIDAD
+
+El diseño está pensado para permitir:
+
+- Nuevas estancias.
+- Nuevos NPCs.
+- Nuevos eventos.
+- Nuevas regiones.
+- Nuevos capítulos.
+
+sin necesidad de modificar el motor principal.
+
+Todo el contenido debe añadirse mediante módulos independientes.
+
+---
+
+# 13. VISIÓN A LARGO PLAZO
+
+El objetivo final no es crear un mundo enorme.
+
+El objetivo final es crear un mundo memorable.
+
+Cada escenario debe sentirse único.
+
+Cada estancia debe contar una historia.
+
+Cada partida debe ofrecer pequeñas diferencias.
+
+Y cada pista debe acercar al jugador al misterio central:
+
+¿Qué ocurrió realmente con la hija del rey?
+
+
+# 14. PLAN TÉCNICO DE IMPLEMENTACIÓN
+
+## Objetivo
+
+Desarrollar Mundo Oscuro mediante iteraciones pequeñas y controladas.
+
+Cada fase debe producir un resultado jugable.
+
+No se implementarán sistemas complejos por adelantado.
+
+Primero se construirá la infraestructura.
+
+Después el contenido.
+
+---
+
+# FASE 1 - REFACTORIZACIÓN DEL MOTOR ACTUAL
+
+## Objetivo
+
+Separar el sistema actual en módulos reutilizables.
+
+Estado actual:
+
+- Lógica mezclada.
+- Escenas mezcladas.
+- Eventos mezclados.
+- Difícil ampliación.
+
+Resultado esperado:
+
+Motor modular.
+
+---
+
+## Tareas
+
+### Crear carpeta Core
+
+```text
+core/
+
+engine.js
+roomManager.js
+npcManager.js
+eventManager.js
+saveManager.js
+inventoryManager.js
+```
+
+---
+
+### Separar Babylon
+
+Todo lo relacionado con:
+
+```text
+Escena
+Cámara
+Luces
+Colisiones
+Renderizado
+```
+
+pasará a:
+
+```text
+core/engine.js
+```
+
+---
+
+### Separar navegación
+
+El sistema actual de nodos pasará a:
+
+```text
+core/roomManager.js
+```
+
+Responsabilidades:
+
+- Cargar estancias.
+- Descargar estancias.
+- Gestionar transiciones.
+- Gestionar conexiones.
+
+---
+
+# FASE 2 - SISTEMA DE ESTANCIAS
+
+## Objetivo
+
+Abandonar progresivamente los nodos rígidos.
+
+Cada zona será una estancia independiente.
+
+---
+
+## Estructura
+
+```text
+rooms/
+
+cabin/
+elder/
+labyrinth/
+argul/
+fortress/
+```
+
+---
+
+## Ejemplo
+
+```text
+rooms/cabin/
+
+exterior.js
+interior.js
+```
+
+---
+
+## Definición estándar
+
+Cada estancia deberá exponer:
+
+```js
+export default {
+
+  id:"",
+  name:"",
+
+  exits:{},
+
+  npcs:[],
+
+  events:[],
+
+  onEnter(){},
+
+  onExit(){}
+
+};
+```
+
+---
+
+## Beneficio
+
+Añadir contenido futuro:
+
+```text
+Nueva zona
+=
+Nuevo archivo
+```
+
+Sin tocar el motor.
+
+---
+
+# FASE 3 - SISTEMA DE NPCS
+
+## Objetivo
+
+Convertir todos los personajes en entidades independientes.
+
+---
+
+## Arquitectura
+
+```text
+npcs/
+
+anciano.js
+bran.js
+minotauro.js
+rey.js
+mago.js
+```
+
+---
+
+## Definición estándar
+
+```js
+export default {
+
+   id:"",
+
+   nombre:"",
+
+   sprite:"",
+
+   dialogos:[],
+
+   eventos:[]
+
+}
+```
+
+---
+
+## Ventajas
+
+- Reutilización.
+- Variaciones.
+- IA dinámica.
+
+---
+
+# FASE 4 - SISTEMA DE EVENTOS
+
+## Objetivo
+
+Eliminar lógica específica incrustada en escenas.
+
+---
+
+## Estructura
+
+```text
+events/
+
+encuentroFantasma.js
+libroMaldito.js
+puertaSecreta.js
+vision.js
+```
+
+---
+
+## Interfaz común
+
+```js
+export function activar(){
+
+}
+```
+
+---
+
+## Ejemplo
+
+```js
+activar();
+```
+
+produce:
+
+```text
+Aparición
+Diálogo
+Objeto
+Combate
+```
+
+según cada evento.
+
+---
+
+# FASE 5 - INVENTARIO Y ESTADO
+
+## Objetivo
+
+Centralizar la persistencia.
+
+---
+
+## Estructura
+
+```text
+core/
+
+inventoryManager.js
+
+saveManager.js
+```
+
+---
+
+## Responsabilidades
+
+### Inventario
+
+```text
+Añadir objeto
+Eliminar objeto
+Equipar objeto
+Consultar objeto
+```
+
+---
+
+### Guardado
+
+```text
+Estado jugador
+Estancias visitadas
+Eventos completados
+NPCs encontrados
+Semilla actual
+```
+
+---
+
+# FASE 6 - SISTEMA DE SEMILLAS
+
+## Objetivo
+
+Generar partidas diferentes.
+
+---
+
+## Generación
+
+Al comenzar:
+
+```js
+seed =
+Date.now();
+```
+
+---
+
+## Persistencia
+
+```js
+save.seed
+```
+
+---
+
+## Afectará a
+
+### NPCs secundarios
+
+```text
+Mercader
+Pastor
+Anciana
+Guardia
+```
+
+---
+
+### Rumores
+
+```text
+Versiones distintas
+del mismo acontecimiento
+```
+
+---
+
+### Eventos
+
+```text
+Fantasma
+Libro oculto
+Tesoro menor
+```
+
+---
+
+# FASE 7 - INTEGRACIÓN CON GROQ
+
+## Objetivo
+
+Aumentar variedad narrativa.
+
+---
+
+## Principio fundamental
+
+Groq nunca modifica:
+
+- Historia principal.
+- Objetivos principales.
+- Línea argumental.
+
+---
+
+## Puede generar
+
+### Rumores
+
+Ejemplo:
+
+```text
+La princesa fue vista
+en la torre.
+```
+
+---
+
+### Libros
+
+Biblioteca.
+
+---
+
+### Cartas
+
+Fortaleza.
+
+---
+
+### Diarios
+
+Mazmorras.
+
+---
+
+### Historias locales
+
+Argul.
+
+---
+
+### Susurros
+
+Biblioteca Maldita.
+
+---
+
+## Caché
+
+Las respuestas generadas se guardan.
+
+Ejemplo:
+
+```js
+generatedContent/
+
+seed84521.json
+```
+
+De este modo:
+
+- El contenido no cambia continuamente.
+- La partida mantiene coherencia.
+
+---
+
+# FASE 8 - ARGUL
+
+## Objetivo
+
+Crear la primera zona modular completa.
+
+---
+
+## Estancias
+
+```text
+Entrada
+Plaza
+Taberna
+Casa Abandonada
+Salida Fortaleza
+```
+
+---
+
+## NPCs
+
+```text
+Bran
+Tabernero
+Mercader
+Anciana
+```
+
+---
+
+## Objetivos
+
+- Derrotar al Cuélebre.
+- Investigar.
+- Encontrar pista.
+- Descubrir la fortaleza.
+
+---
+
+# FASE 9 - FORTALEZA DE ARGUL
+
+## Objetivo
+
+Primer escenario grande.
+
+---
+
+## Planta Baja
+
+```text
+Vestíbulo
+Salón
+Comedor
+Cocinas
+```
+
+---
+
+## Planta Noble
+
+```text
+Biblioteca
+Galería
+Dormitorios
+```
+
+---
+
+## Torre
+
+```text
+Laboratorio
+Observatorio
+```
+
+---
+
+## Mazmorras
+
+```text
+Celdas
+Cripta
+```
+
+---
+
+## Tecnología
+
+Cada estancia:
+
+```js
+room.js
+```
+
+independiente.
+
+---
+
+## Transiciones
+
+```text
+Puerta
+Escalera
+Pasillo
+```
+
+con:
+
+```text
+Fundido
+Imagen
+Audio
+```
+
+---
+
+# FASE 10 - HERRAMIENTAS DE CONTENIDO
+
+## Objetivo
+
+Reducir programación manual.
+
+---
+
+## Room Editor
+
+Formato JSON:
+
+```json
+{
+  "id":"biblioteca",
+  "nombre":"Biblioteca",
+  "npcs":["bibliotecario"],
+  "events":["libroMaldito"]
+}
+```
+
+---
+
+## Event Editor
+
+Permite:
+
+```text
+Crear evento
+Editar condición
+Asociar recompensa
+```
+
+---
+
+## Dialogue Editor
+
+Permite:
+
+```text
+NPC
+Árbol de diálogo
+Respuestas
+Consecuencias
+```
+
+---
+
+# PRIORIDADES DE DESARROLLO
+
+## Prioridad 1
+
+Motor modular.
+
+---
+
+## Prioridad 2
+
+Sistema de estancias.
+
+---
+
+## Prioridad 3
+
+Refactorizar contenido actual.
+
+---
+
+## Prioridad 4
+
+Argul.
+
+---
+
+## Prioridad 5
+
+Cuélebre.
+
+---
+
+## Prioridad 6
+
+Fortaleza.
+
+---
+
+## Prioridad 7
+
+Sistema dinámico Groq.
+
+---
+
+# CRITERIO DE ÉXITO
+
+El proyecto se considerará correctamente estructurado cuando sea posible añadir una estancia nueva únicamente creando:
+
+```text
+1 archivo room
++
+1 archivo evento
++
+1 textura
++
+1 NPC opcional
+```
+
+sin modificar el motor principal del juego.

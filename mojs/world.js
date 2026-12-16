@@ -59,6 +59,7 @@ const nodes = [
     },
     {
         id: "labyrinth-entrance",
+        maze: true,
         name: "La Entrada del Laberinto",
         position: new BABYLON.Vector3(15, 1.6, 31),
         target: new BABYLON.Vector3(15, 1.6, 41),
@@ -67,22 +68,25 @@ const nodes = [
     },
     {
         id: "footprint-corridor",
+        maze: true,
         name: "La Bifurcación de las Huellas",
-        position: new BABYLON.Vector3(15, 1.6, 42),
-        target: new BABYLON.Vector3(15, 1.6, 52),
+        position: new BABYLON.Vector3(15, 1.6, 50.5),
+        target: new BABYLON.Vector3(15, 1.6, 56),
         desc: "Las huellas de la hija del rey se dividen en dos. A la izquierda, una cámara cubierta de polvo; a la derecha, el eco de un bramido.",
         connections: { left: "royal-clue", right: "minotaur-guard" }
     },
     {
         id: "royal-clue",
+        maze: true,
         name: "El Nicho de la Cinta Morada",
-        position: new BABYLON.Vector3(7, 1.6, 52),
-        target: new BABYLON.Vector3(2, 1.6, 52),
+        position: new BABYLON.Vector3(4.5, 1.6, 52),
+        target: new BABYLON.Vector3(0, 1.6, 52),
         desc: "Una cinta morada con el sello real está prendida entre las piedras. Las huellas de la princesa regresan hacia la galería del eco.",
         connections: { left: "footprint-corridor", right: "minotaur-guard" }
     },
     {
         id: "minotaur-guard",
+        maze: true,
         name: "La Guardia del Minotauro",
         position: new BABYLON.Vector3(23, 1.6, 52),
         target: new BABYLON.Vector3(33, 1.6, 52),
@@ -91,6 +95,7 @@ const nodes = [
     },
     {
         id: "echo-gallery",
+        maze: true,
         name: "La Galería del Eco",
         position: new BABYLON.Vector3(35, 1.6, 52),
         target: new BABYLON.Vector3(43, 1.6, 52),
@@ -99,9 +104,10 @@ const nodes = [
     },
     {
         id: "princess-sanctum",
+        maze: true,
         name: "El Rastro de la Princesa",
         position: new BABYLON.Vector3(43, 1.6, 52),
-        target: new BABYLON.Vector3(43, 1.6, 62),
+        target: new BABYLON.Vector3(50, 1.6, 52),
         desc: "Un broche real yace junto a una puerta de madera al final del laberinto. Al abrirla se abre un sendero hacia la montaña.",
         connections: { left: "echo-gallery", right: "asturian-trail" }
     },
@@ -125,14 +131,145 @@ const nodes = [
     }
 ];
 
+// En el sendero y el puente el fondo es una imagen CSS (img/moscuro/*-asturiano.jpg) y el canvas es transparente.
+// Si el cielo, el suelo y el laberinto 3D siguen activos se dibujan ENCIMA de esa imagen y la tapan:
+// con true se apagan en esos dos nodos (pon false para volver al comportamiento anterior).
+const OCULTAR_MUNDO_3D_EN_TRAMO_ASTURIANO = true;
+
+// Sprite del centauro. Si la hoja no está dividida como se espera, se puede forzar aquí:
+//   columnas: nº de cuadros en horizontal (null = deducirlo)  ·  filas: nº de cuadros en vertical
+const CENTAURO = {
+    imagen: "img/moscuro/centauro.png",
+    posicion: new BABYLON.Vector3(81.5, 1.9, 52),
+    altura: 3.6,
+    columnas: null,
+    filas: 1,
+    msPorFotograma: 550
+};
+
 let camera;
-let ambientLight, interiorLampLight, riftLight;
+let ambientLight, interiorLampLight, riftLight, lanternLight;
+let mallasMundo3D = [];
+let mundo3DVisible = true;
+let temporizadorMundo3D = null;
+let pivotePuertaSalida = null;
+let abriendoPuertaSalida = false;
 let minotaurSprite = null;
 let centauroSprite = null;
 let animadoNPC;
 let cintaRealRoot = null;
 let cintaRealGlow = null;
 let puertaSalidaLaberinto = null;
+
+/** Enciende o apaga el cielo, el suelo y los muros 3D con un pequeño fundido para que no "salte" la imagen. */
+function alternarMundo3D(visible) {
+    if (mundo3DVisible === visible) return;
+    mundo3DVisible = visible;
+
+    clearTimeout(temporizadorMundo3D);
+    canvas.style.transition = "opacity 0.25s ease";
+    canvas.style.opacity = "0";
+    temporizadorMundo3D = setTimeout(() => {
+        mallasMundo3D.forEach(malla => {
+            if (!malla.isDisposed()) malla.setEnabled(visible);
+        });
+        canvas.style.opacity = "1";
+    }, 260);
+}
+
+/** Deduce cómo está dividida la hoja del centauro a partir del tamaño de la imagen. */
+function deducirHojaCentauro(ancho, alto) {
+    if (CENTAURO.columnas) return { columns: CENTAURO.columnas, rows: CENTAURO.filas };
+    if (alto > 0 && ancho >= alto * 2 && ancho % alto === 0) return { columns: ancho / alto, rows: 1 }; // cuadros cuadrados en fila
+    if (ancho % 128 === 0 && alto % 128 === 0) return { columns: ancho / 128, rows: alto / 128 };         // celdas de 128 px
+    return { columns: 1, rows: 1 };                                                                       // ilustración suelta
+}
+
+/** Dibujo de emergencia (un caballo y el nombre) por si la imagen del centauro no carga: así nunca "desaparece". */
+function crearImagenEmergenciaCentauro() {
+    const lienzo = document.createElement("canvas");
+    lienzo.width = 256;
+    lienzo.height = 256;
+    const ctx = lienzo.getContext("2d");
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "170px serif";
+    ctx.fillText("🐎", 128, 120);
+    ctx.font = "bold 30px sans-serif";
+    ctx.fillStyle = "#ffd98a";
+    ctx.fillText("Bran", 128, 235);
+    return lienzo.toDataURL("image/png");
+}
+
+function montarSpriteCentauro(scene, url, celdaAncho, celdaAlto, fotogramas) {
+    const manager = new BABYLON.SpriteManager(
+        "centauroManager",
+        url,
+        1,
+        { width: celdaAncho, height: celdaAlto },
+        scene
+    );
+    manager.isPickable = true; // sin esto scene.pickSprite nunca lo detecta y no se puede hablar con él
+
+    const sprite = new BABYLON.Sprite("centauroNorte", manager);
+    sprite.position = CENTAURO.posicion.clone();
+    sprite.height = CENTAURO.altura;
+    sprite.width = CENTAURO.altura * (celdaAncho / celdaAlto); // respeta la proporción del dibujo
+    sprite.isPickable = true;
+    sprite.isVisible = Boolean(nodes[state.currentNodeIndex]?.asturianBridge);
+    if (fotogramas > 1) sprite.playAnimation(0, fotogramas - 1, true, CENTAURO.msPorFotograma);
+    centauroSprite = sprite;
+}
+
+function crearCentauro(scene) {
+    limpiarFondoSprite(
+        CENTAURO.imagen,
+        (url, celdaAncho, celdaAlto, info) => {
+            console.info(
+                `[mundo-oscuro] Centauro: imagen ${info.ancho}×${info.alto}, hoja ${info.columns}×${info.rows}, ` +
+                `celda ${celdaAncho}×${celdaAlto}, fondo ${info.limpiado ? "limpiado" : "intacto"}.`
+            );
+            montarSpriteCentauro(scene, url, celdaAncho, celdaAlto, info.columns * info.rows);
+        },
+        {
+            hoja: deducirHojaCentauro,
+            limpiar: "auto",
+            onError: () => montarSpriteCentauro(scene, crearImagenEmergenciaCentauro(), 256, 256, 1)
+        }
+    );
+}
+
+/** Clic en la puerta de salida: se abre girando sobre su bisagra y después se pasa al sendero. */
+function abrirPuertaSalida() {
+    if (nodes[state.currentNodeIndex].id !== "princess-sanctum" || abriendoPuertaSalida) return;
+
+    if (state.salidaLaberintoAbierta) {
+        window.irANodoPorId("asturian-trail");
+        return;
+    }
+
+    abriendoPuertaSalida = true;
+    state.salidaLaberintoAbierta = true;
+    guardarEstadoMundoOscuro();
+    document.getElementById("text-box").innerHTML =
+        "<b>La puerta de madera:</b> Los goznes chirrían y la puerta se abre hacia el sendero.";
+
+    BABYLON.Animation.CreateAndStartAnimation(
+        "abrirPuertaSalida",
+        pivotePuertaSalida,
+        "rotation.y",
+        30,
+        18,
+        pivotePuertaSalida.rotation.y,
+        Math.PI / 2,
+        BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT,
+        undefined,
+        () => {
+            abriendoPuertaSalida = false;
+            window.irANodoPorId("asturian-trail");
+        }
+    );
+}
 
 function actualizarNavegacion(node) {
     document.getElementById("nav-left").hidden = !node.connections.left;
@@ -144,6 +281,7 @@ function aplicarAtmosferaNodo(node, scene) {
     const esSenderoAsturiano = Boolean(node.asturianTrail);
     const esPuenteAsturiano = Boolean(node.asturianBridge);
     const esTramoAsturiano = esSenderoAsturiano || esPuenteAsturiano;
+    const esLaberinto = Boolean(node.maze);
 
     const viewport = document.getElementById("viewport");
     const banner = document.getElementById("location-banner");
@@ -155,6 +293,8 @@ function aplicarAtmosferaNodo(node, scene) {
 
     viewport.classList.toggle("is-asturian-trail", esSenderoAsturiano);
     viewport.classList.toggle("is-asturian-bridge", esPuenteAsturiano);
+    if (lanternLight) lanternLight.intensity = 0;
+    alternarMundo3D(!(OCULTAR_MUNDO_3D_EN_TRAMO_ASTURIANO && esTramoAsturiano));
 
     if (centauroSprite) {
         centauroSprite.isVisible = esPuenteAsturiano;
@@ -192,6 +332,22 @@ function aplicarAtmosferaNodo(node, scene) {
         ambientLight.intensity = 0.95;
         if (riftLight) riftLight.intensity = 0;
         interiorLampLight.intensity = 0;
+        viewport.classList.remove("horror-interior");
+        banner.classList.remove("horror-banner");
+        actualizarAudioInteriorCabana(false);
+    } else if (esLaberinto) {
+        staticLayer.classList.remove("is-active");
+        staticLayer.setAttribute("aria-hidden", "true");
+        if (noteSpot) noteSpot.classList.add("is-hidden");
+        if (cellSpot) cellSpot.classList.add("is-hidden");
+        scene.clearColor = new BABYLON.Color4(0.03, 0.03, 0.06, 1);
+        scene.fogMode = BABYLON.Scene.FOGMODE_EXP2;
+        scene.fogDensity = 0.012;
+        scene.fogColor = new BABYLON.Color3(0.05, 0.05, 0.09);
+        ambientLight.intensity = 0.6;
+        if (riftLight) riftLight.intensity = 0.15;
+        interiorLampLight.intensity = 0;
+        if (lanternLight) lanternLight.intensity = 1.1;
         viewport.classList.remove("horror-interior");
         banner.classList.remove("horror-banner");
         actualizarAudioInteriorCabana(false);
@@ -341,7 +497,7 @@ function resolverEntradaNodo(node) {
             actualizarInventario();
         }
         textBox.innerHTML +=
-            "<p>El broche confirma que la hija del rey cruzó el laberinto. Una puerta de madera marca la salida hacia el sendero.</p>";
+            "<p>El broche confirma que la hija del rey cruzó el laberinto. Una puerta de madera marca la salida hacia el sendero: haz clic sobre ella para abrirla.</p>";
     }
 
     if (node.id === "asturian-trail") {
@@ -406,6 +562,13 @@ export function createWorldScene() {
     interiorLampLight.range = 12;
     interiorLampLight.intensity = 0;
 
+    // Linterna que acompaña a la cámara dentro del laberinto (en el resto de nodos está apagada)
+    lanternLight = new BABYLON.PointLight("lanternLight", new BABYLON.Vector3(15, 1.8, 31), scene);
+    lanternLight.diffuse = new BABYLON.Color3(1, 0.82, 0.58);
+    lanternLight.specular = new BABYLON.Color3(0.35, 0.28, 0.2);
+    lanternLight.range = 22;
+    lanternLight.intensity = 0;
+
     const ground = BABYLON.MeshBuilder.CreateGround("ground", { width: 160, height: 140 }, scene);
     const groundMat = new BABYLON.StandardMaterial("groundMat", scene);
     groundMat.diffuseTexture = crearTexturaHierba(scene);
@@ -415,7 +578,8 @@ export function createWorldScene() {
     const matPiedra = new BABYLON.StandardMaterial("matPiedra", scene);
     matPiedra.diffuseTexture = crearTexturaPiedra(scene);
     matPiedra.specularColor = new BABYLON.Color3(0.12, 0.14, 0.17);
-    construirLaberinto(scene, matPiedra);
+    matPiedra.maxSimultaneousLights = 8;
+    construirLaberinto(scene);
     construirRuinasExteriores(scene, matPiedra);
 
     const matMadera = crearTexturaMadera(scene);
@@ -440,28 +604,43 @@ export function createWorldScene() {
         })
     );
 
+    // Puerta de salida: en el hueco del muro este del laberinto (x = 50), con su bisagra en el lado norte
+    pivotePuertaSalida = new BABYLON.TransformNode("pivotePuertaSalida", scene);
+    pivotePuertaSalida.position.set(49.7, 0, 50.6);
+    pivotePuertaSalida.rotation.y = state.salidaLaberintoAbierta ? Math.PI / 2 : 0;
+
     puertaSalidaLaberinto = BABYLON.MeshBuilder.CreateBox(
         "puertaSalidaLaberinto",
-        { width: 1.65, height: 2.65, depth: 0.24 },
+        { width: 0.22, height: 3.4, depth: 2.9 },
         scene
     );
-    puertaSalidaLaberinto.position = new BABYLON.Vector3(45.2, 1.325, 52);
-    puertaSalidaLaberinto.rotation.y = state.salidaLaberintoAbierta ? Math.PI : Math.PI / 2;
+    puertaSalidaLaberinto.parent = pivotePuertaSalida;
+    puertaSalidaLaberinto.position.set(0, 1.7, 1.45);
     const matPuertaSalida = new BABYLON.StandardMaterial("matPuertaSalida", scene);
     matPuertaSalida.diffuseTexture = matMadera;
+    matPuertaSalida.emissiveColor = new BABYLON.Color3(0.08, 0.05, 0.03);
+    matPuertaSalida.maxSimultaneousLights = 8;
     puertaSalidaLaberinto.material = matPuertaSalida;
 
-    puertaSalidaLaberinto.actionManager = new BABYLON.ActionManager(scene);
-    puertaSalidaLaberinto.actionManager.registerAction(
-        new BABYLON.ExecuteCodeAction(BABYLON.ActionManager.OnPickTrigger, function () {
-            if (nodes[state.currentNodeIndex].id === "princess-sanctum") {
-                state.salidaLaberintoAbierta = true;
-                puertaSalidaLaberinto.rotation.y = Math.PI;
-                guardarEstadoMundoOscuro();
-                window.irANodoPorId("asturian-trail");
-            }
-        })
+    const pomoPuertaSalida = BABYLON.MeshBuilder.CreateSphere(
+        "puertaSalidaLaberinto-pomo",
+        { diameter: 0.16, segments: 10 },
+        scene
     );
+    pomoPuertaSalida.parent = pivotePuertaSalida;
+    pomoPuertaSalida.position.set(-0.16, 1.5, 2.55);
+    const matPomo = new BABYLON.StandardMaterial("matPomoPuerta", scene);
+    matPomo.diffuseColor = new BABYLON.Color3(0.62, 0.39, 0.12);
+    matPomo.specularColor = new BABYLON.Color3(0.9, 0.72, 0.36);
+    matPomo.emissiveColor = new BABYLON.Color3(0.1, 0.06, 0.01);
+    pomoPuertaSalida.material = matPomo;
+
+    [puertaSalidaLaberinto, pomoPuertaSalida].forEach(parte => {
+        parte.actionManager = new BABYLON.ActionManager(scene);
+        parte.actionManager.registerAction(
+            new BABYLON.ExecuteCodeAction(BABYLON.ActionManager.OnPickTrigger, abrirPuertaSalida)
+        );
+    });
 
     const keyRoot = new BABYLON.TransformNode("llave-antigua", scene);
     keyRoot.position = new BABYLON.Vector3(-0.8, 0.16, 6.5);
@@ -674,19 +853,7 @@ export function createWorldScene() {
     minotaurSprite.size = 4.5;
     minotaurSprite.playAnimation(0, 17, true, 110);
 
-    const centauroManager = new BABYLON.SpriteManager(
-        "centauroManager",
-        "img/moscuro/centauro.png",
-        1,
-        { width: 128, height: 128 },
-        scene
-    );
-    centauroSprite = new BABYLON.Sprite("centauroNorte", centauroManager);
-    centauroSprite.position = new BABYLON.Vector3(81.5, 1.9, 52);
-    centauroSprite.size = 3.6;
-    centauroSprite.isPickable = true;
-    centauroSprite.isVisible = false;
-    centauroSprite.playAnimation(0, 3, true, 550);
+    crearCentauro(scene);
 
     limpiarFondoSprite("img/moscuro/anciano.png", function (imagenLimpiaBase64, cellW, cellH) {
         const spriteManagerAnim = new BABYLON.SpriteManager("spriteAnim", imagenLimpiaBase64, 1, { width: cellW, height: cellH }, scene);
@@ -723,7 +890,7 @@ export function createWorldScene() {
                 setCanvasCursor("cursor-examine", canvas);
                 return;
             }
-            if (nombre === "puertaCabana" || nombre === "puertaSalidaLaberinto") {
+            if (nombre === "puertaCabana" || nombre.startsWith("puertaSalidaLaberinto")) {
                 setCanvasCursor("cursor-hand", canvas);
                 return;
             }
@@ -752,8 +919,12 @@ export function createWorldScene() {
 
     scene.registerBeforeRender(function () {
         const t = performance.now() * 0.0025;
-        if (riftLight && !nodes[state.currentNodeIndex].horrorInterior && !nodes[state.currentNodeIndex].asturianTrail && !nodes[state.currentNodeIndex].asturianBridge) {
+        if (riftLight && !nodes[state.currentNodeIndex].horrorInterior && !nodes[state.currentNodeIndex].asturianTrail && !nodes[state.currentNodeIndex].asturianBridge && !nodes[state.currentNodeIndex].maze) {
             riftLight.intensity = 0.52 + Math.sin(t) * 0.14;
+        }
+        if (nodes[state.currentNodeIndex].maze && lanternLight) {
+            lanternLight.position.copyFrom(camera.position);
+            lanternLight.intensity = 1.1 + Math.sin(performance.now() * 0.011) * 0.07;
         }
         if (nodes[state.currentNodeIndex].horrorInterior && interiorLampLight) {
             interiorLampLight.position.copyFrom(camera.position);
@@ -766,6 +937,11 @@ export function createWorldScene() {
     initialTarget.y -= 0.75;
     camera.setTarget(initialTarget);
     camera.angularSensibility = 1500;
+    camera.minZ = 0.1;
+    camera.maxZ = 1000;
+
+    // Todo lo que es "mundo 3D" (cielo, suelo, muros, ruinas...) para poder apagarlo en el tramo asturiano
+    mallasMundo3D = scene.meshes.slice();
 
     return scene;
 }

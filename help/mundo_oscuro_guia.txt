@@ -1,0 +1,518 @@
+# Mundo Oscuro: Visión General y Arquitectura Narrativa
+
+## Filosofía del proyecto
+
+Mundo Oscuro no pretende ser un mundo abierto. El objetivo no es construir un mapa gigantesco ni ofrecer libertad absoluta al jugador. El propósito es contar una historia sólida, atmosférica y memorable mediante una sucesión de lugares conectados entre sí, donde cada escenario tenga una función narrativa concreta.
+
+La experiencia debe recordar más a las aventuras clásicas y a juegos como Resident Evil, Broken Sword, Monkey Island o Gabriel Knight que a un RPG de mundo abierto.
+
+Cada zona debe aportar:
+
+- Historia.
+- Personajes memorables.
+- Misterios.
+- Objetos relevantes.
+- Eventos únicos.
+- Progresión de la investigación principal.
+
+El jugador siempre debe sentir que avanza en una búsqueda importante: encontrar el rastro de la hija del rey.
+
+---
+
+# Trama principal
+
+## Prólogo
+
+El protagonista llega al Mundo Oscuro.
+
+Se encuentra con una antigua cabaña de piedra situada entre ruinas y restos de construcciones olvidadas.
+
+En la cabaña descubre:
+
+- Un pergamino antiguo.
+- Un prisionero o prisionera.
+- Primeras pistas sobre el Mundo Oscuro.
+
+Este personaje puede convertirse en aliado o resultar ser una futura amenaza, dependiendo de las decisiones del jugador.
+
+---
+
+## El Anciano Místico
+
+Tras abandonar la cabaña, el jugador encuentra al Anciano Místico.
+
+El anciano actúa como:
+
+- Guía.
+- Fuente de información.
+- Narrador parcial del mundo.
+
+Su función principal es proporcionar contexto y dirigir al jugador hacia los siguientes objetivos.
+
+No debe resolver los misterios, sino orientar.
+
+---
+
+## El Monolito y el Laberinto
+
+El jugador encuentra un monolito con una puerta sellada.
+
+Tras conseguir la llave adecuada accede al laberinto.
+
+Dentro del laberinto aparecen:
+
+- Las huellas de la hija del rey.
+- Pistas contradictorias.
+- El Minotauro.
+- La salida hacia tierras desconocidas.
+
+Actualmente el laberinto funciona como una sucesión de nodos narrativos.
+
+En futuras versiones deberá evolucionar hacia un sistema basado en estancias conectadas de manera más visual e inmersiva.
+
+El objetivo narrativo sigue siendo el mismo:
+
+El jugador descubre que la hija del rey pasó por allí.
+
+---
+
+## El Minotauro
+
+El Minotauro es el primer gran obstáculo.
+
+No debe verse únicamente como un enemigo.
+
+Representa:
+
+- El guardián del paso.
+- Una prueba de ingenio.
+- Una amenaza física.
+
+Existen varias formas de superarlo:
+
+- Combate.
+- Distracción.
+- Trucos.
+- Información encontrada previamente.
+
+El objetivo es evitar que todas las partidas se desarrollen exactamente igual.
+
+---
+
+## La salida del Laberinto
+
+Aquí comienza el segundo gran acto de la historia.
+
+El jugador descubre que las huellas continúan más allá del laberinto.
+
+Esto debe sentirse como una transición importante:
+
+- Nuevo territorio.
+- Nuevos personajes.
+- Nuevos misterios.
+
+---
+
+# Argul
+
+## El Sendero de la Niebla
+
+Tras cruzar el laberinto el jugador llega a un sendero asturiano envuelto en niebla.
+
+Este tramo sirve para:
+
+- Relajar la tensión del laberinto.
+- Mostrar un cambio de escenario.
+- Preparar la llegada a Argul.
+
+---
+
+## El Puente de Argul
+
+En el puente aparece Bran, el Centauro del Norte.
+
+Bran cumple varias funciones:
+
+- Introduce el pueblo de Argul.
+- Introduce la amenaza del Cuélebre.
+- Aporta contexto local.
+- Dirige la historia hacia su siguiente objetivo.
+
+El centauro explica que una criatura ancestral acecha la región.
+
+También menciona que una joven relacionada con la búsqueda del protagonista pasó por aquellos lugares.
+
+---
+
+## La Cueva del Cuélebre
+
+La siguiente gran misión consiste en investigar la cueva.
+
+Objetivos:
+
+- Enfrentarse al Cuélebre.
+- Descubrir qué protege realmente.
+- Obtener una pista relacionada con la princesa.
+
+Es importante que el Cuélebre no sea una misión secundaria desconectada.
+
+Debe estar ligado directamente a la trama principal.
+
+Por ejemplo:
+
+- Un broche perteneciente a la princesa.
+- Un diario.
+- Un mapa.
+- Una carta.
+- Un medallón.
+
+Cualquier elemento que conecte claramente con la búsqueda.
+
+---
+
+## El Pueblo de Argul
+
+Después de la cueva el jugador llega al pueblo.
+
+Argul no necesita ser grande.
+
+Debe ser pequeño pero memorable.
+
+Posibles localizaciones:
+
+- Entrada del pueblo.
+- Plaza.
+- Taberna.
+- Casa abandonada.
+- Taller.
+- Camino a la fortaleza.
+
+Lo importante son sus habitantes.
+
+Cada personaje puede ofrecer información distinta acerca de:
+
+- La princesa.
+- El rey.
+- La fortaleza.
+- Los sucesos recientes.
+
+Finalmente uno o varios habitantes revelan que la joven se dirigió hacia la fortaleza.
+
+---
+
+# La Fortaleza de Argul
+
+La fortaleza constituye el primer gran escenario modular del juego.
+
+Debe sentirse viva y misteriosa.
+
+No será un único mapa enorme.
+
+Será una colección de estancias conectadas.
+
+---
+
+## Objetivos de diseño
+
+La fortaleza debe sentirse:
+
+- Antigua.
+- Inquietante.
+- Habitada.
+- Llena de secretos.
+
+Cada estancia debe tener personalidad propia.
+
+El jugador no debe recordar metros de pasillo.
+
+Debe recordar lugares concretos.
+
+---
+
+## Ejemplos de estancias
+
+### Vestíbulo
+
+Primer contacto con la fortaleza.
+
+### Biblioteca
+
+Libros antiguos.
+
+Secretos.
+
+Susurros.
+
+### Salón Real
+
+Lugar asociado al rey.
+
+### Cocina
+
+Criados.
+
+Rumores.
+
+Información.
+
+### Torre del Mago
+
+Magia.
+
+Experimentos.
+
+Pistas ocultas.
+
+### Mazmorras
+
+Prisioneros.
+
+Celdas.
+
+Conspiraciones.
+
+### Capilla Maldita
+
+Fenómenos extraños.
+
+Visiones.
+
+Eventos sobrenaturales.
+
+---
+
+# Sistema de exploración
+
+El modelo elegido es una mezcla entre:
+
+- Resident Evil clásico.
+- Aventura gráfica.
+- RPG narrativo.
+
+No habrá mundo abierto.
+
+Habrá estancias conectadas.
+
+---
+
+## Escaleras
+
+Las distintas plantas pueden conectarse mediante:
+
+- Escalera principal.
+- Escalera de caracol.
+- Descenso a mazmorras.
+
+No es necesario modelar físicamente todas las escaleras.
+
+Puede utilizarse:
+
+- Fundido.
+- Imagen de transición.
+- Sonidos de pasos.
+
+Y cargar la siguiente planta.
+
+Esto reduce enormemente la complejidad técnica.
+
+---
+
+# Arquitectura técnica
+
+## Objetivo principal
+
+Separar contenido y motor.
+
+Añadir una nueva estancia no debe requerir modificar cientos de líneas.
+
+---
+
+## Estructura propuesta
+
+```text
+core/
+    engine.js
+    roomManager.js
+    npcManager.js
+    eventManager.js
+    inventory.js
+    savegame.js
+
+rooms/
+    cabin/
+    labyrinth/
+    argul/
+    fortress/
+
+events/
+    minotaur.js
+    cuelebre.js
+    biblioteca.js
+    fantasma.js
+
+npcs/
+    anciano.js
+    bran.js
+    rey.js
+    mago.js
+```
+
+---
+
+## Estancias declarativas
+
+Cada habitación se define mediante datos.
+
+Ejemplo:
+
+```js
+{
+    id:"biblioteca",
+    nombre:"Biblioteca Maldita",
+
+    environment:"library",
+
+    npcs:["bibliotecario"],
+
+    exits:{
+        south:"vestibulo"
+    },
+
+    events:[
+        "libroMaldito"
+    ]
+}
+```
+
+Esto permite ampliar el juego fácilmente.
+
+---
+
+# Personajes
+
+Los NPC utilizarán sprites PNG animados.
+
+Ventajas:
+
+- Menor consumo de recursos.
+- Producción más rápida.
+- Facilidad para añadir personajes.
+- Estética clásica.
+
+Babylon se utilizará para:
+
+- Escenarios.
+- Iluminación.
+- Colisiones.
+- Navegación.
+
+Los personajes podrán representarse como billboards o sprites animados.
+
+---
+
+# Aleatoriedad y rejugabilidad
+
+La historia principal nunca debe cambiar.
+
+Siempre existirá:
+
+```text
+Cabaña
+↓
+Anciano
+↓
+Laberinto
+↓
+Minotauro
+↓
+Centauro
+↓
+Cuélebre
+↓
+Argul
+↓
+Fortaleza
+```
+
+Lo que cambiará será el contexto.
+
+---
+
+## Uso de Groq
+
+Groq no debe generar la trama principal.
+
+Debe generar:
+
+- Rumores.
+- Conversaciones.
+- Eventos secundarios.
+- Textos de libros.
+- Susurros.
+- Encuentros opcionales.
+- Historias locales.
+
+---
+
+## Eventos dinámicos
+
+Cada estancia puede disponer de varios eventos posibles.
+
+Ejemplo:
+
+```text
+Biblioteca
+
+- Libro maldito
+- Susurro
+- Fantasma
+- Mapa oculto
+```
+
+En cada partida se seleccionan algunos de ellos.
+
+---
+
+## NPC aleatorios
+
+En Argul podría aparecer:
+
+- Un tabernero.
+- Un pastor.
+- Una anciana.
+- Un mercader.
+- Un guardia.
+
+Todos conducen a la misma información principal.
+
+Pero cada uno narra una versión diferente.
+
+---
+
+## Sistema de semillas
+
+Cada partida genera una semilla.
+
+Ejemplo:
+
+```text
+Partida #84521
+```
+
+La semilla determina:
+
+- Eventos.
+- Encuentros.
+- Rumores.
+- Algunos personajes.
+- Detalles secundarios.
+
+Esto hace que cada partida sea distinta pero coherente.
+
+---
+
+# Objetivo final
+
+Construir una aventura narrativa modular donde cada zona tenga personalidad propia, donde la historia principal permanezca sólida y donde pequeñas variaciones hagan que cada partida resulte diferente.
+
+El núcleo del proyecto no será el tamaño del mundo, sino la calidad de sus personajes, sus misterios, sus estancias y la sensación constante de estar siguiendo el rastro de la hija del rey a través de un mundo oscuro lleno de secretos.

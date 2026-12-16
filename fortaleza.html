@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Argul Prototype</title>
+
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
+
+<style>
+
+html,body{
+    width:100%;
+    height:100%;
+    margin:0;
+    overflow:hidden;
+    background:#000;
+}
+
+#renderCanvas{
+    width:100%;
+    height:100%;
+    touch-action:none;
+    display:block;
+}
+
+#ui{
+    position:absolute;
+    top:10px;
+    left:10px;
+    color:white;
+    background:rgba(0,0,0,.6);
+    padding:10px;
+    z-index:10;
+    font-family:Arial;
+}
+
+#fade{
+    position:absolute;
+    inset:0;
+    background:black;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .8s;
+    z-index:50;
+}
+
+</style>
+
+</head>
+<body>
+
+<div id="ui">
+    <div id="floorLabel">PLANTA BAJA</div>
+    <div>WASD + Ratón</div>
+    <div>Clic en puerta para abrir</div>
+</div>
+
+<div id="fade"></div>
+
+<canvas id="renderCanvas"></canvas>
+
+<script>
+
+const canvas =
+document.getElementById("renderCanvas");
+
+const engine =
+new BABYLON.Engine(canvas,true);
+
+function createScene(){
+
+const scene =
+new BABYLON.Scene(engine);
+
+scene.collisionsEnabled = true;
+
+scene.gravity =
+new BABYLON.Vector3(0,-0.6,0);
+
+scene.clearColor =
+new BABYLON.Color4(
+0.02,0.02,0.03,1
+);
+
+const camera =
+new BABYLON.UniversalCamera(
+"cam",
+new BABYLON.Vector3(0,2,-8),
+scene
+);
+
+camera.attachControl(canvas,true);
+
+camera.speed = 0.25;
+
+camera.applyGravity = true;
+camera.checkCollisions = true;
+
+camera.ellipsoid =
+new BABYLON.Vector3(
+0.5,
+1,
+0.5
+);
+
+const light =
+new BABYLON.PointLight(
+"light",
+new BABYLON.Vector3(0,3,0),
+scene
+);
+
+light.intensity = 1.2;
+
+const ambient =
+new BABYLON.HemisphericLight(
+"amb",
+new BABYLON.Vector3(0,1,0),
+scene
+);
+
+ambient.intensity = .4;
+
+/* ---------- MATERIALES ---------- */
+
+const floorMat =
+new BABYLON.StandardMaterial(
+"floorMat",
+scene
+);
+
+floorMat.diffuseColor =
+new BABYLON.Color3(
+0.25,
+0.25,
+0.25
+);
+
+const wallMat =
+new BABYLON.StandardMaterial(
+"wallMat",
+scene
+);
+
+const doorMat =
+new BABYLON.StandardMaterial(
+"doorMat",
+scene
+);
+
+doorMat.diffuseColor =
+new BABYLON.Color3(
+0.35,
+0.2,
+0.1
+);
+
+/* ---------- PASILLO ---------- */
+
+const floor =
+BABYLON.MeshBuilder.CreateGround(
+"floor",
+{
+width:12,
+height:50
+},
+scene
+);
+
+floor.material = floorMat;
+floor.checkCollisions = true;
+
+const wallL =
+BABYLON.MeshBuilder.CreateBox(
+"wallL",
+{
+width:1,
+height:5,
+depth:50
+},
+scene
+);
+
+wallL.position.x = -6;
+wallL.position.y = 2.5;
+
+wallL.material = wallMat;
+wallL.checkCollisions = true;
+
+const wallR =
+BABYLON.MeshBuilder.CreateBox(
+"wallR",
+{
+width:1,
+height:5,
+depth:50
+},
+scene
+);
+
+wallR.position.x = 6;
+wallR.position.y = 2.5;
+
+wallR.material = wallMat;
+wallR.checkCollisions = true;
+
+const ceiling =
+BABYLON.MeshBuilder.CreateBox(
+"ceiling",
+{
+width:12,
+height:1,
+depth:50
+},
+scene
+);
+
+ceiling.position.y = 5.5;
+
+ceiling.material = wallMat;
+ceiling.checkCollisions = true;
+
+/* ---------- PUERTA ---------- */
+
+const door =
+BABYLON.MeshBuilder.CreateBox(
+"door",
+{
+width:2,
+height:4,
+depth:0.3
+},
+scene
+);
+
+door.position.y = 2;
+door.position.z = 18;
+
+door.material = doorMat;
+door.checkCollisions = true;
+
+/* ---------- ESCALERAS ---------- */
+
+const stairsUp =
+BABYLON.MeshBuilder.CreateBox(
+"stairsUp",
+{
+width:2,
+height:3,
+depth:1
+},
+scene
+);
+
+stairsUp.position.set(
+0,
+1.5,
+23
+);
+
+stairsUp.isVisible = false;
+
+const stairsDown =
+BABYLON.MeshBuilder.CreateBox(
+"stairsDown",
+{
+width:2,
+height:3,
+depth:1
+},
+scene
+);
+
+stairsDown.position.set(
+0,
+1.5,
+-23
+);
+
+stairsDown.isVisible = false;
+
+/* ---------- SPRITE NPC ---------- */
+
+const npc =
+BABYLON.MeshBuilder.CreatePlane(
+"npc",
+{
+size:3
+},
+scene
+);
+
+npc.position.set(
+2,
+1.7,
+5
+);
+
+npc.billboardMode =
+BABYLON.Mesh.BILLBOARDMODE_ALL;
+
+const npcMat =
+new BABYLON.StandardMaterial(
+"npcMat",
+scene
+);
+
+npcMat.emissiveColor =
+new BABYLON.Color3(
+0.8,
+0.8,
+0.8
+);
+
+npcMat.diffuseColor =
+new BABYLON.Color3(
+0.7,
+0.7,
+0.9
+);
+
+npc.material = npcMat;
+
+let npcDir = 1;
+
+/* ---------- PLANTAS ---------- */
+
+const floors = [
+
+{
+name:"PLANTA BAJA",
+wall:new BABYLON.Color3(
+0.35,
+0.35,
+0.35
+),
+light:new BABYLON.Color3(
+1,
+0.7,
+0.45
+)
+},
+
+{
+name:"PLANTA NOBLE",
+wall:new BABYLON.Color3(
+0.50,
+0.30,
+0.18
+),
+light:new BABYLON.Color3(
+1,
+0.9,
+0.7
+)
+},
+
+{
+name:"TORRE DEL MAGO",
+wall:new BABYLON.Color3(
+0.15,
+0.15,
+0.35
+),
+light:new BABYLON.Color3(
+0.4,
+0.6,
+1
+)
+}
+
+];
+
+let currentFloor = 0;
+
+function applyFloor(index){
+
+currentFloor = index;
+
+wallMat.diffuseColor =
+floors[index].wall;
+
+light.diffuse =
+floors[index].light;
+
+document.getElementById(
+"floorLabel"
+).textContent =
+floors[index].name;
+}
+
+applyFloor(0);
+
+function fadeChange(callback){
+
+const fade =
+document.getElementById("fade");
+
+fade.style.opacity = "1";
+
+setTimeout(()=>{
+
+callback();
+
+fade.style.opacity = "0";
+
+},800);
+
+}
+
+/* ---------- COLISIONES ---------- */
+
+function near(mesh){
+
+return BABYLON.Vector3.Distance(
+camera.position,
+mesh.position
+) < 3;
+
+}
+
+/* ---------- ANIMACIÓN ---------- */
+
+scene.registerBeforeRender(()=>{
+
+npc.position.z +=
+0.015 * npcDir;
+
+if(npc.position.z > 9)
+npcDir = -1;
+
+if(npc.position.z < 2)
+npcDir = 1;
+
+/* SUBIR */
+
+if(
+near(stairsUp) &&
+currentFloor < 2
+){
+
+fadeChange(()=>{
+
+applyFloor(
+currentFloor + 1
+);
+
+camera.position =
+new BABYLON.Vector3(
+0,
+2,
+-8
+);
+
+});
+
+}
+
+/* BAJAR */
+
+if(
+near(stairsDown) &&
+currentFloor > 0
+){
+
+fadeChange(()=>{
+
+applyFloor(
+currentFloor - 1
+);
+
+camera.position =
+new BABYLON.Vector3(
+0,
+2,
+8
+);
+
+});
+
+}
+
+});
+
+/* ---------- CLICK PUERTA ---------- */
+
+scene.onPointerObservable.add(
+(info)=>{
+
+if(
+info.type !==
+BABYLON.PointerEventTypes
+.POINTERPICK
+) return;
+
+const mesh =
+info.pickInfo.pickedMesh;
+
+if(mesh === door){
+
+door.rotation.y =
+Math.PI/2;
+
+door.checkCollisions =
+false;
+
+}
+
+}
+);
+
+return scene;
+
+}
+
+const scene =
+createScene();
+
+engine.runRenderLoop(()=>{
+
+scene.render();
+
+});
+
+window.addEventListener(
+"resize",
+()=>engine.resize()
+);
+
+</script>
+
+</body>
+</html>
