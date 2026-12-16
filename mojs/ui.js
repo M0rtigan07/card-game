@@ -300,6 +300,25 @@ export function abrirCharlaSendero() {
     }
 }
 
+/** Tras hablar con Bran se desbloquea el cruce del puente (flecha derecha y botón). */
+function marcarCentauroHablado() {
+    state.centauroHablado = true;
+    guardarEstadoMundoOscuro();
+    window.actualizarNavegacionActual?.();
+
+    if (document.getElementById("cruzar-puente-btn")) return;
+    const lista = document.createElement("div");
+    lista.className = "node-choice-list";
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.id = "cruzar-puente-btn";
+    boton.className = "node-choice-button";
+    boton.textContent = "🌉 Cruzar el puente hacia el otro lado";
+    boton.addEventListener("click", () => window.irANodoPorId("asturian-crossing"));
+    lista.appendChild(boton);
+    document.getElementById("text-box").appendChild(lista);
+}
+
 export function abrirDialogoCentauro() {
     const nombreCentauro = "Bran — Centauro del Norte";
 
@@ -312,6 +331,7 @@ export function abrirDialogoCentauro() {
         );
         document.getElementById("text-box").innerHTML =
             `<b>Bran (Aliado):</b> El centauro vigila el puente de Argul y recuerda la amenaza del Cuélebre Ancestral.`;
+        marcarCentauroHablado();
         return;
     }
 
@@ -350,6 +370,7 @@ export function abrirDialogoCentauro() {
                 );
                 document.getElementById("text-box").innerHTML =
                     `<b>¡Bran se une a tu grupo!</b> Has ganado la confianza del centauro del norte en el camino del puente de Argul.`;
+                marcarCentauroHablado();
             }
         },
         {
@@ -363,6 +384,7 @@ export function abrirDialogoCentauro() {
                     "«Los vecinos de Argul apenas se atreven a salir al caer la bruma. Dicen que el Cuélebre Ancestral guarda un tesoro antiguo y vigila cada cruce.»",
                     "🏹"
                 );
+                marcarCentauroHablado();
             }
         }
     ]);

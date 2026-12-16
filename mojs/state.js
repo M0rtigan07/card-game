@@ -139,7 +139,9 @@ export const state = {
     traicionEjecutada: false,
     salidaLaberintoAbierta: Boolean(savedScene?.salidaLaberintoAbierta),
     confianzaCentauro: Number(savedScene?.confianzaCentauro) || 0,
-    centauroReclutado: Boolean(savedScene?.centauroReclutado)
+    centauroReclutado: Boolean(savedScene?.centauroReclutado),
+    centauroHablado: Boolean(savedScene?.centauroHablado),
+    rutaAsturiana: savedScene?.rutaAsturiana || null
 };
 
 state.minotaurClueFound = savedScene?.minotaurClueFound
@@ -170,7 +172,9 @@ export function guardarEstadoMundoOscuro() {
             traicionEjecutada: state.traicionEjecutada,
             salidaLaberintoAbierta: state.salidaLaberintoAbierta,
             confianzaCentauro: state.confianzaCentauro,
-            centauroReclutado: state.centauroReclutado
+            centauroReclutado: state.centauroReclutado,
+            centauroHablado: state.centauroHablado,
+            rutaAsturiana: state.rutaAsturiana
         }));
     } catch (error) { }
 }

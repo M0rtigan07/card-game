@@ -46,15 +46,17 @@
         }
 
 
-           #viewport.is-asturian-trail #renderCanvas,
-        #viewport.is-asturian-bridge #renderCanvas {
+        #viewport.is-asturian-trail #renderCanvas,
+        #viewport.is-asturian-bridge #renderCanvas,
+        #viewport.is-asturian-crossing #renderCanvas {
             position: relative;
             z-index: 2;
             background: transparent;
         }
 
         #viewport.is-asturian-trail::before,
-        #viewport.is-asturian-bridge::before {
+        #viewport.is-asturian-bridge::before,
+        #viewport.is-asturian-crossing::before {
             content: "";
             position: absolute;
             inset: 0;
@@ -72,6 +74,12 @@
             background:
                 linear-gradient(180deg, rgba(10, 18, 16, 0.22) 0%, rgba(10, 18, 16, 0.5) 100%),
                 url("img/moscuro/puente-asturiano.jpg") center / cover no-repeat;
+        }
+
+        #viewport.is-asturian-crossing::before {
+            background:
+                linear-gradient(180deg, rgba(10, 18, 16, 0.12) 0%, rgba(10, 18, 16, 0.4) 100%),
+                url("img/moscuro/puente-asturiano_argul_cueva.jpg") center / cover no-repeat;
         }
 
         #renderCanvas {
