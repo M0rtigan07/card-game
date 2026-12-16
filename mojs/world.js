@@ -144,7 +144,7 @@ const CENTAURO = {
     altura: 4.6,
     columnas: 4,
     filas: 1,
-    msPorFotograma: 210
+    msPorFotograma: 200
 };
 
 let camera;
@@ -970,19 +970,24 @@ export function initWorld() {
         cameraTarget.y -= 0.75;
         camera.setTarget(cameraTarget);
         const targetRotation = camera.rotation.clone();
-        camera.position.copyFrom(startPosition);
-        camera.rotation.copyFrom(startRotation);
 
-        BABYLON.Animation.CreateAndStartAnimation(
-            "camMove", camera, "position", 30, 25,
-            camera.position, targetNode.position,
-            BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT
-        );
-        BABYLON.Animation.CreateAndStartAnimation(
-            "camTurn", camera, "rotation", 30, 25,
-            startRotation, targetRotation,
-            BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT
-        );
+        if (targetNode.asturianTrail || targetNode.asturianBridge) {
+            camera.rotation.copyFrom(targetRotation);
+        } else {
+            camera.position.copyFrom(startPosition);
+            camera.rotation.copyFrom(startRotation);
+
+            BABYLON.Animation.CreateAndStartAnimation(
+                "camMove", camera, "position", 30, 25,
+                camera.position, targetNode.position,
+                BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT
+            );
+            BABYLON.Animation.CreateAndStartAnimation(
+                "camTurn", camera, "rotation", 30, 25,
+                startRotation, targetRotation,
+                BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT
+            );
+        }
 
         document.getElementById("location-banner").innerText = targetNode.name;
         document.getElementById("text-box").innerHTML = `<b>${targetNode.name}:</b> ${targetNode.desc}`;
