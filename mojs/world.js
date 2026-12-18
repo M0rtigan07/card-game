@@ -358,6 +358,7 @@ function aplicarAtmosferaNodo(node, scene) {
   const esCruceAsturiano = Boolean(node.asturianCrossing);
   const esEntradaArgul = Boolean(node.entradaArgul);
   const esEntradaBosque = Boolean(node.entradaBosque);
+  const esArgulPlaza = Boolean(node.argulPlaza);
   const esTramoAsturiano =
     esSenderoAsturiano ||
     esPuenteAsturiano ||
