@@ -153,10 +153,10 @@ const nodes = [
     target: new BABYLON.Vector3(102, 1.6, 52),
     desc: "La entrada al pueblo de Argul está cubierta por una densa bruma.",
     entradaArgul: true,
-    connections: { left: "entrada-bosque" },
+    connections: { left: "entrada-bosque", right: "argul-plaza" },
   },
 
-   {
+  {
     id: "entrada-bosque",
     name: "La Entrada del Bosque",
     position: new BABYLON.Vector3(92, 1.6, 52),
@@ -165,7 +165,15 @@ const nodes = [
     entradaBosque: true,
     connections: { left: "entrada-argul" },
   },
-
+  {
+    id: "argul-plaza",
+    name: "La Plaza de Argul",
+    position: new BABYLON.Vector3(92, 1.6, 52),
+    target: new BABYLON.Vector3(102, 1.6, 52),
+    desc: "La plaza del pueblo de Argul está cubierta por una densa bruma.",
+    argulPlaza: true,
+    connections: { left: "entrada-argul" },
+  },
 ];
 
 // En el sendero y el puente el fondo es una imagen CSS (img/moscuro/*-asturiano.jpg) y el canvas es transparente.
@@ -349,13 +357,14 @@ function aplicarAtmosferaNodo(node, scene) {
   const esPuenteAsturiano = Boolean(node.asturianBridge);
   const esCruceAsturiano = Boolean(node.asturianCrossing);
   const esEntradaArgul = Boolean(node.entradaArgul);
-    const esEntradaBosque = Boolean(node.entradaBosque);
+  const esEntradaBosque = Boolean(node.entradaBosque);
   const esTramoAsturiano =
     esSenderoAsturiano ||
     esPuenteAsturiano ||
     esCruceAsturiano ||
     esEntradaArgul ||
     esEntradaBosque;
+  esArgulPlaza = Boolean(node.argulPlaza);
   const esLaberinto = Boolean(node.maze);
 
   const viewport = document.getElementById("viewport");
@@ -373,6 +382,7 @@ function aplicarAtmosferaNodo(node, scene) {
   viewport.classList.toggle("is-asturian-crossing", esCruceAsturiano);
   viewport.classList.toggle("is-entrada-argul", esEntradaArgul);
   viewport.classList.toggle("is-entrada-bosque", esEntradaBosque);
+  viewport.classList.toggle("is-argul-plaza", esArgulPlaza);
 
   if (lanternLight) lanternLight.intensity = 0;
   alternarMundo3D(!(OCULTAR_MUNDO_3D_EN_TRAMO_ASTURIANO && esTramoAsturiano));

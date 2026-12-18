@@ -48,7 +48,8 @@
 
         #viewport.is-asturian-trail #renderCanvas,
         #viewport.is-asturian-bridge #renderCanvas,
-        #viewport.is-asturian-crossing #renderCanvas {
+        #viewport.is-asturian-crossing #renderCanvas,
+        #viewport.is-argul-plaza #renderCanvas {
             position: relative;
             z-index: 2;
             background: transparent;
@@ -95,6 +96,13 @@
                 linear-gradient(180deg, rgba(10, 18, 16, 0.12) 0%, rgba(10, 18, 16, 0.4) 100%),
                 url("img/moscuro/entradaBosque.webp") center / cover no-repeat;
         }
+
+           #viewport.is-argul-plaza::before {
+            background:
+                linear-gradient(180deg, rgba(10, 18, 16, 0.12) 0%, rgba(10, 18, 16, 0.4) 100%),
+                url("img/moscuro/argulPlaza.webp") center / cover no-repeat;
+        }
+
 
         #renderCanvas {
             width: 100%;
