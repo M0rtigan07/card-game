@@ -146,16 +146,15 @@ const nodes = [
     connections: { left: "entrada-argul" },
   },
 
-   {
+  {
     id: "entrada-argul",
     name: "La Entrada de Argul",
     position: new BABYLON.Vector3(92, 1.6, 52),
     target: new BABYLON.Vector3(102, 1.6, 52),
     desc: "La entrada al pueblo de Argul está cubierta por una densa bruma.",
-    asturianCrossing: true,
+    entradaArgul: true,
     connections: { left: "asturian-bridge" },
   },
-
 ];
 
 // En el sendero y el puente el fondo es una imagen CSS (img/moscuro/*-asturiano.jpg) y el canvas es transparente.
@@ -338,7 +337,12 @@ function aplicarAtmosferaNodo(node, scene) {
   const esSenderoAsturiano = Boolean(node.asturianTrail);
   const esPuenteAsturiano = Boolean(node.asturianBridge);
   const esCruceAsturiano = Boolean(node.asturianCrossing);
-  const esTramoAsturiano = esSenderoAsturiano || esPuenteAsturiano || esCruceAsturiano;
+  const esEntradaArgul = Boolean(node.entradaArgul);
+  const esTramoAsturiano =
+    esSenderoAsturiano ||
+    esPuenteAsturiano ||
+    esCruceAsturiano ||
+    esEntradaArgul;
   const esLaberinto = Boolean(node.maze);
 
   const viewport = document.getElementById("viewport");
@@ -354,6 +358,7 @@ function aplicarAtmosferaNodo(node, scene) {
   viewport.classList.toggle("is-asturian-trail", esSenderoAsturiano);
   viewport.classList.toggle("is-asturian-bridge", esPuenteAsturiano);
   viewport.classList.toggle("is-asturian-crossing", esCruceAsturiano);
+  viewport.classList.toggle("is-entrada-argul", esEntradaArgul);
 
   if (lanternLight) lanternLight.intensity = 0;
   alternarMundo3D(!(OCULTAR_MUNDO_3D_EN_TRAMO_ASTURIANO && esTramoAsturiano));
