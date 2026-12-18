@@ -349,11 +349,13 @@ function aplicarAtmosferaNodo(node, scene) {
   const esPuenteAsturiano = Boolean(node.asturianBridge);
   const esCruceAsturiano = Boolean(node.asturianCrossing);
   const esEntradaArgul = Boolean(node.entradaArgul);
+    const esEntradaBosque = Boolean(node.entradaBosque);
   const esTramoAsturiano =
     esSenderoAsturiano ||
     esPuenteAsturiano ||
     esCruceAsturiano ||
-    esEntradaArgul;
+    esEntradaArgul ||
+    esEntradaBosque;
   const esLaberinto = Boolean(node.maze);
 
   const viewport = document.getElementById("viewport");
