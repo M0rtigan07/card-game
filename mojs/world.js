@@ -153,8 +153,19 @@ const nodes = [
     target: new BABYLON.Vector3(102, 1.6, 52),
     desc: "La entrada al pueblo de Argul está cubierta por una densa bruma.",
     entradaArgul: true,
-    connections: { left: "asturian-bridge" },
+    connections: { left: "entrada-bosque" },
   },
+
+   {
+    id: "entrada-bosque",
+    name: "La Entrada del Bosque",
+    position: new BABYLON.Vector3(92, 1.6, 52),
+    target: new BABYLON.Vector3(102, 1.6, 52),
+    desc: "La entrada al bosque está cubierta por una densa bruma.",
+    entradaBosque: true,
+    connections: { left: "entrada-argul" },
+  },
+
 ];
 
 // En el sendero y el puente el fondo es una imagen CSS (img/moscuro/*-asturiano.jpg) y el canvas es transparente.
@@ -359,6 +370,7 @@ function aplicarAtmosferaNodo(node, scene) {
   viewport.classList.toggle("is-asturian-bridge", esPuenteAsturiano);
   viewport.classList.toggle("is-asturian-crossing", esCruceAsturiano);
   viewport.classList.toggle("is-entrada-argul", esEntradaArgul);
+  viewport.classList.toggle("is-entrada-bosque", esEntradaBosque);
 
   if (lanternLight) lanternLight.intensity = 0;
   alternarMundo3D(!(OCULTAR_MUNDO_3D_EN_TRAMO_ASTURIANO && esTramoAsturiano));
