@@ -143,8 +143,19 @@ const nodes = [
     target: new BABYLON.Vector3(102, 1.6, 52),
     desc: "Al otro lado del puente el camino se bifurca: unas escaleras de piedra suben entre la arboleda hacia el pueblo de Argul, mientras el paso sobre el río conduce directo a la boca brumosa de la cueva.",
     asturianCrossing: true,
+    connections: { left: "entrada-argul" },
+  },
+
+   {
+    id: "entrada-argul",
+    name: "La Entrada de Argul",
+    position: new BABYLON.Vector3(92, 1.6, 52),
+    target: new BABYLON.Vector3(102, 1.6, 52),
+    desc: "La entrada al pueblo de Argul está cubierta por una densa bruma.",
+    asturianCrossing: true,
     connections: { left: "asturian-bridge" },
   },
+
 ];
 
 // En el sendero y el puente el fondo es una imagen CSS (img/moscuro/*-asturiano.jpg) y el canvas es transparente.
